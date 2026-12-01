@@ -32,19 +32,16 @@ import com.denizcan.astrosea.BuildConfig
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun EmailValidationScreen(
-    email: String,
-    password: String,
-    kvkkAccepted: Boolean = false,
     onEmailVerified: () -> Unit,
     onBackClick: () -> Unit,
     onNavigateToTransition: () -> Unit
 ) {
     val viewModel: EmailValidationViewModel = viewModel()
+    val email = com.google.firebase.auth.FirebaseAuth.getInstance().currentUser?.email.orEmpty()
     val scope = rememberCoroutineScope()
     
     // Email doğrulama durumunu periyodik olarak kontrol et
     LaunchedEffect(Unit) {
-        viewModel.setTempUserData(email, password, kvkkAccepted)
         viewModel.sendVerificationEmail()
         viewModel.startPeriodicVerificationCheck(onEmailVerified)
     }

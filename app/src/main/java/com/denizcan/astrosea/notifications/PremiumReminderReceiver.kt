@@ -33,6 +33,8 @@ class PremiumReminderReceiver : BroadcastReceiver() {
     }
     
     override fun onReceive(context: Context, intent: Intent?) {
+        if (!com.denizcan.astrosea.util.PrivacyPreferences.promotionsEnabled(context)) return
+        val pendingResult = goAsync()
         val reminderType = intent?.getStringExtra("reminder_type") ?: "unknown"
         Log.d(TAG, "Premium hatırlatma alındı: $reminderType")
         
@@ -56,6 +58,8 @@ class PremiumReminderReceiver : BroadcastReceiver() {
                 }
                 
                 // Bildirim kanalını oluştur ve bildirimi göster
+                if (FirebaseAuth.getInstance().currentUser?.uid != userId ||
+                    !com.denizcan.astrosea.util.PrivacyPreferences.promotionsEnabled(context)) return@launch
                 createNotificationChannel(context)
                 showNotification(context, reminderType)
                 
@@ -70,6 +74,8 @@ class PremiumReminderReceiver : BroadcastReceiver() {
                 
             } catch (e: Exception) {
                 Log.e(TAG, "Premium hatırlatma hatası", e)
+            } finally {
+                pendingResult.finish()
             }
         }
     }

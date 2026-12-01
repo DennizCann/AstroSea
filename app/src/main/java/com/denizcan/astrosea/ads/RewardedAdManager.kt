@@ -4,6 +4,7 @@ import android.app.Activity
 import android.content.Context
 import android.os.SystemClock
 import android.util.Log
+import com.denizcan.astrosea.util.AppAnalytics
 import com.google.android.gms.ads.AdError
 import com.google.android.gms.ads.AdRequest
 import com.google.android.gms.ads.FullScreenContentCallback
@@ -123,7 +124,12 @@ class RewardedAdManager(private val context: Context) {
         var rewardEarned = false
 
         ad.fullScreenContentCallback = object : FullScreenContentCallback() {
+            override fun onAdShowedFullScreenContent() {
+                AppAnalytics.log(context, "reward_ad_shown")
+            }
+
             override fun onAdDismissedFullScreenContent() {
+                AppAnalytics.log(context, "reward_ad_result", "result" to if (rewardEarned) "completed" else "dismissed")
                 Log.d(TAG, "Reklam kapatıldı, ödül kazanıldı: $rewardEarned")
                 isShowing = false
                 preload() // sıradaki reklamı hazırla
@@ -131,6 +137,7 @@ class RewardedAdManager(private val context: Context) {
             }
 
             override fun onAdFailedToShowFullScreenContent(error: AdError) {
+                AppAnalytics.log(context, "reward_ad_result", "result" to "show_failed")
                 Log.e(TAG, "Reklam gösterilemedi: ${error.message}")
                 isShowing = false
                 preload()

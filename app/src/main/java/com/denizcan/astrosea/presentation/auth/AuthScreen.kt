@@ -12,9 +12,6 @@ import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import com.denizcan.astrosea.R
-import com.google.firebase.auth.FirebaseAuth
-import com.google.firebase.firestore.FieldValue
-import com.google.firebase.firestore.FirebaseFirestore
 
 @Composable
 fun AuthScreen(
@@ -23,7 +20,19 @@ fun AuthScreen(
     googleSignInInProgress: Boolean = false
 ) {
     val navController = rememberNavController()
-    val scope = rememberCoroutineScope()
+    val context = androidx.compose.ui.platform.LocalContext.current
+    var showGoogleNotice by remember { mutableStateOf(false) }
+
+    if (showGoogleNotice) {
+        com.denizcan.astrosea.presentation.components.KvkkDialog(
+            onDismiss = { showGoogleNotice = false },
+            onAccept = {
+                com.denizcan.astrosea.util.PrivacyPreferences.markNoticeRead(context)
+                showGoogleNotice = false
+                onGoogleSignIn()
+            }
+        )
+    }
 
     Box(modifier = Modifier.fillMaxSize()) {
         // Arka plan görseli
@@ -42,7 +51,10 @@ fun AuthScreen(
                 AuthOptionsScreen(
                     onNavigateToSignUp = { navController.navigate("sign_up") },
                     onNavigateToSignIn = { navController.navigate("sign_in") },
-                    onGoogleSignIn = onGoogleSignIn,
+                    onGoogleSignIn = {
+                        if (com.denizcan.astrosea.util.PrivacyPreferences.noticeRead(context)) onGoogleSignIn()
+                        else showGoogleNotice = true
+                    },
                     googleSignInInProgress = googleSignInInProgress
                 )
             }
@@ -66,26 +78,22 @@ fun AuthScreen(
                             popUpTo("auth_options")
                         }
                     },
-                    onSignUpSuccess = { email, password, kvkkAccepted ->
-                        navController.navigate("email_validation/$email/$password/$kvkkAccepted")
+                    onSignUpSuccess = {
+                        navController.navigate("email_validation") {
+                            popUpTo("sign_up") { inclusive = true }
+                        }
                     },
                     onBackClick = { navController.popBackStack() }
                 )
             }
             
-            composable("email_validation/{email}/{password}/{kvkkAccepted}") { backStackEntry ->
-                val email = backStackEntry.arguments?.getString("email") ?: ""
-                val password = backStackEntry.arguments?.getString("password") ?: ""
-                val kvkkAccepted = backStackEntry.arguments?.getString("kvkkAccepted")?.toBoolean() ?: false
+            composable("email_validation") {
                 EmailValidationScreen(
-                    email = email,
-                    password = password,
-                    kvkkAccepted = kvkkAccepted,
                     onEmailVerified = onNavigateToHome,
                     onBackClick = { navController.popBackStack() },
                     onNavigateToTransition = {
                         navController.navigate("transition_to_auth") {
-                            popUpTo("email_validation/{email}/{password}/{kvkkAccepted}") { inclusive = true }
+                            popUpTo("email_validation") { inclusive = true }
                         }
                     }
                 )

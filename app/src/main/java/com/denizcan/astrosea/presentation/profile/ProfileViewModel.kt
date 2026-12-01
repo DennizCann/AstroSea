@@ -13,6 +13,10 @@ import com.google.firebase.firestore.SetOptions
 import androidx.lifecycle.viewModelScope
 import com.denizcan.astrosea.billing.MembershipRepository
 import com.denizcan.astrosea.billing.MembershipState
+import com.denizcan.astrosea.presentation.more.SavedZodiac
+import com.denizcan.astrosea.presentation.more.ZodiacBirthDetails
+import com.denizcan.astrosea.presentation.more.ZodiacProfileRepository
+import com.denizcan.astrosea.presentation.more.ZodiacSigns
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.tasks.await
@@ -24,6 +28,7 @@ class ProfileViewModel : ViewModel() {
         private set
 
     private val auth = FirebaseAuth.getInstance()
+    private val zodiacRepository = ZodiacProfileRepository(auth, FirebaseFirestore.getInstance())
     private var authStateListener: FirebaseAuth.AuthStateListener? = null
     private var profileListener: ListenerRegistration? = null
 
@@ -36,8 +41,9 @@ class ProfileViewModel : ViewModel() {
         authStateListener = FirebaseAuth.AuthStateListener { firebaseAuth ->
             val user = firebaseAuth.currentUser
             if (user != null) {
-                Log.d("ProfileViewModel", "Auth state changed: User ${user.uid} logged in")
-                profileState = ProfileState().withMembershipFor(user.uid, MembershipRepository.state.value)
+                Log.d("ProfileViewModel", "Auth state changed: signed in")
+                profileState = ProfileState(userId = user.uid)
+                    .withMembershipFor(user.uid, MembershipRepository.state.value)
                 refreshMembership()
                 loadProfile(user.uid)
                 startListeningToProfileChanges(user.uid)
@@ -59,7 +65,7 @@ class ProfileViewModel : ViewModel() {
 
     private fun loadProfile(userId: String) {
         profileState = profileState.copy(isLoading = true)
-        Log.d("ProfileViewModel", "Loading profile for userId: $userId")
+        Log.d("ProfileViewModel", "Loading profile")
         
         FirebaseFirestore.getInstance()
             .collection("users")
@@ -244,8 +250,29 @@ class ProfileViewModel : ViewModel() {
             card_1_revealed = data["card_1_revealed"] as? Boolean,
             card_2_id = data["card_2_id"] as? String,
             card_2_revealed = data["card_2_revealed"] as? Boolean,
-            last_draw_date = data["last_draw_date"] as? String
+            last_draw_date = data["last_draw_date"] as? String,
+            zodiac = SavedZodiac.fromFirestore(data[SavedZodiac.FIELD])
         )
+    }
+
+    internal suspend fun zodiacFor(userId: String, details: ZodiacBirthDetails): ZodiacSigns? =
+        zodiacRepository.getOrCalculate(userId, details) {
+            profileState.profileData.zodiac.takeIf { profileState.userId == userId }
+        }
+
+    internal fun calculateZodiacAfterOnboarding(userId: String, profile: Map<String, Any>?) {
+        val details = ZodiacBirthDetails.fromFirestore(profile) ?: return
+        if (SavedZodiac.fromFirestore(profile?.get(SavedZodiac.FIELD))?.matching(details) != null) return
+
+        viewModelScope.launch {
+            try {
+                zodiacFor(userId, details)
+            } catch (error: CancellationException) {
+                throw error
+            } catch (_: Exception) {
+                Log.w("ProfileViewModel", "Zodiac calculation or sync will retry on the More screen")
+            }
+        }
     }
 
     fun refreshMembership() {
@@ -279,7 +306,8 @@ data class ProfileState(
     val isLoading: Boolean = false,
     val error: String? = null,
     val isEditing: Boolean = false,
-    val membership: com.denizcan.astrosea.billing.MembershipState = com.denizcan.astrosea.billing.MembershipState()
+    val membership: com.denizcan.astrosea.billing.MembershipState = com.denizcan.astrosea.billing.MembershipState(),
+    val userId: String? = null
 )
 
 /** Keep only the current account's server-verified membership when rebuilding profile UI. */

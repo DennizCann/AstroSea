@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="zodiac_sun">Güneş Burcu</string>
+    <string name="zodiac_rising">Yükselen</string>
+    <string name="zodiac_moon">Ay Burcu</string>
+    <string name="zodiac_calculating">Burçların hesaplanıyor…</string>
+    <string name="zodiac_profile_needed">Burçlarını görmek için profiline doğum tarihini, saatini ve yerini ekle.</string>
+    <string name="zodiac_place_unknown">Doğum şehrini doğrulayamadık. Profilindeki şehir ve ülkeyi kontrol et.</string>
+    <string name="zodiac_time_uncertain">Bu doğum saatiyle burçlarını belirleyemedik. Profilindeki saati kontrol et.</string>
+    <string name="zodiac_unavailable">Burçların yüklenemedi.</string>
+    <string name="zodiac_retry">Tekrar Dene</string>
+    <string-array name="zodiac_sign_names">
+        <item>Koç</item><item>Boğa</item><item>İkizler</item><item>Yengeç</item>
+        <item>Aslan</item><item>Başak</item><item>Terazi</item><item>Akrep</item>
+        <item>Yay</item><item>Oğlak</item><item>Kova</item><item>Balık</item>
+    </string-array>
+</resources>

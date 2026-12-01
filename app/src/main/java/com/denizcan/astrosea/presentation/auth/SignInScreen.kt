@@ -38,7 +38,7 @@ fun SignInScreen(
     val prefs = remember { context.getSharedPreferences("auth_prefs", android.content.Context.MODE_PRIVATE) }
     
     var email by remember { mutableStateOf(prefs.getString("saved_email", "") ?: "") }
-    var password by remember { mutableStateOf(prefs.getString("saved_password", "") ?: "") }
+    var password by remember { mutableStateOf("") }
     var rememberMe by remember { mutableStateOf(prefs.getBoolean("remember_me", false)) }
     var isLoading by remember { mutableStateOf(false) }
     var errorMessage by remember { mutableStateOf<String?>(null) }
@@ -171,7 +171,7 @@ fun SignInScreen(
                                     )
                                 )
                                 Text(
-                                    text = stringResource(R.string.auth_remember_me),
+                                    text = stringResource(R.string.privacy_remember_email),
                                     color = Color.White,
                                     style = MaterialTheme.typography.bodyMedium
                                 )
@@ -200,7 +200,6 @@ fun SignInScreen(
                                                                 prefs.edit().apply {
                                                                     if (rememberMe) {
                                                                         putString("saved_email", email)
-                                                                        putString("saved_password", password)
                                                                         putBoolean("remember_me", true)
                                                                     } else {
                                                                         remove("saved_email")
@@ -209,6 +208,7 @@ fun SignInScreen(
                                                                     }
                                                                     apply()
                                                                 }
+                                                                password = ""
                                                                 onSignInSuccess()
                                                             } else {
                                                                 errorMessage = context.getString(R.string.auth_error_verify_email_first)
@@ -427,4 +427,4 @@ private fun SignInScreenErrorPreview() {
             textAlign = TextAlign.Center
         )
     }
-} 
+}

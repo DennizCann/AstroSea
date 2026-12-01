@@ -22,6 +22,12 @@ import androidx.compose.ui.unit.sp
 import com.denizcan.astrosea.R
 
 @Composable
+internal fun astroTopBarTitleStyle(): TextStyle = MaterialTheme.typography.titleLarge.copy(
+    fontFamily = FontFamily(Font(R.font.cinzel_regular)),
+    fontSize = 24.sp
+)
+
+@Composable
 fun AstroTopBar(
     title: String,
     onBackClick: () -> Unit,
@@ -37,10 +43,7 @@ fun AstroTopBar(
         // Başlık tam ortada
         Text(
             text = title,
-            style = MaterialTheme.typography.titleLarge.copy(
-                fontFamily = FontFamily(Font(R.font.cinzel_regular)),
-                fontSize = 24.sp
-            ),
+            style = astroTopBarTitleStyle(),
             color = Color.White,
             maxLines = 1,
             modifier = Modifier.align(Alignment.Center),

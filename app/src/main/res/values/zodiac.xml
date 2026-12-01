@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="zodiac_sun">Sun Sign</string>
+    <string name="zodiac_rising">Rising</string>
+    <string name="zodiac_moon">Moon Sign</string>
+    <string name="zodiac_calculating">Calculating your signs…</string>
+    <string name="zodiac_profile_needed">Add your birth date, time and place in your profile to see your signs.</string>
+    <string name="zodiac_place_unknown">We couldn’t verify your birth city. Check the city and country in your profile.</string>
+    <string name="zodiac_time_uncertain">We couldn’t determine your signs for this birth time. Check the time in your profile.</string>
+    <string name="zodiac_unavailable">We couldn’t load your signs.</string>
+    <string name="zodiac_retry">Try Again</string>
+    <string-array name="zodiac_sign_names">
+        <item>Aries</item><item>Taurus</item><item>Gemini</item><item>Cancer</item>
+        <item>Leo</item><item>Virgo</item><item>Libra</item><item>Scorpio</item>
+        <item>Sagittarius</item><item>Capricorn</item><item>Aquarius</item><item>Pisces</item>
+    </string-array>
+</resources>

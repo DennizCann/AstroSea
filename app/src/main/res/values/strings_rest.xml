@@ -16,7 +16,7 @@
     <string name="please_wait">Please wait</string>
 
     <!-- KVKK dialog extras -->
-    <string name="kvkk_scroll_hint">Scroll to the end to accept</string>
+    <string name="kvkk_scroll_hint">Scroll to the end to finish reading</string>
 
     <!-- Date picker -->
     <string name="date_picker_title">Select Birth Date</string>

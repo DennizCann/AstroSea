@@ -29,9 +29,9 @@ object KvkkTexts {
     @Composable
     fun getConsentText(): String {
         return if (isAppTurkish()) {
-            "KVKK Aydınlatma Metni'ni okudum ve kabul ediyorum"
+            "KVKK Aydınlatma Metni'ni okudum"
         } else {
-            "I have read and accept the Privacy Policy"
+            "I have read the Privacy Notice"
         }
     }
     
@@ -58,194 +58,68 @@ object KvkkTexts {
     }
     
     private const val TURKISH_TEXT = """
-ASTROSEA KİŞİSEL VERİLERİN KORUNMASI VE İŞLENMESİ AYDINLATMA METNİ
+ASTROSEA KİŞİSEL VERİLERİN İŞLENMESİ AYDINLATMA METNİ
 
-Son Güncelleme Tarihi: 26.10.2026
+Son güncelleme: 04.11.2026
 
-1. Veri Sorumlusu Kimdir?
+1. Veri sorumlusu ve iletişim
+AstroSea uygulamasının veri sorumlusu bireysel geliştirici Deniz Can Demir’dir. Kişisel veri talepleri ve sorularınız için: astrosea777@gmail.com.
 
-6698 sayılı Kişisel Verilerin Korunması Kanunu ("Kanun") uyarınca, AstroSea ("Geliştirici" veya "AstroSea") olarak, veri sorumlusu sıfatıyla hareket etmekteyiz.
+2. İşlenen veriler ve amaçları
+• Hesap: E-posta, Firebase kullanıcı kimliği ve giriş yöntemi; Google ile girişte ayrıca Google’ın sağladığı ad ve profil fotoğrafı bağlantısı. Amaç hesabınızı oluşturmak, giriş ve hesap güvenliğini sağlamaktır. E-posta/parola girişinde parola Firebase Authentication tarafından işlenir; uygulama parolanızı profil veritabanına veya cihaz tercihlerine kaydetmez. “E-postamı hatırla” yalnızca e-postayı hatırlar.
+• Profil: Girdiğiniz ad/soyad, doğum tarihi, doğum saati ve doğum yeri (şehir/ülke). Doğum bilgileri burç ve doğum haritası özelliklerinde kullanılır; tarot yorumu üretmek için Groq’a gönderilmez. Burç hesabı için Groq’a yalnızca doğrulanmış şehir ve ülke adı gönderilir. İsteğe ad, hesap kimliği, doğum tarihi veya saati eklenmez. Burçlar cihazda hesaplanır. Güneş, yükselen ve Ay burçları, diğer cihazlarınızda da gösterilebilmesi için profilinizde saklanır. Doğum yeri, GPS ile alınan güncel konum değildir.
+• Yorumlar: Açılım türü, seçilen kartlar/konumları ve dil; yorum oluşturmak ve yeniden görüntülemek için kullanılır. Sunucu hesap kimliğini günlük kullanım sınırını denetlemek için işler. Groq’a iletilen güncel yorum isteğine ad, e-posta veya doğum bilgileri eklenmez. Bir yorumu bildirirseniz yorum metni, seçtiğiniz neden, varsa yazdığınız açıklama ve bildirim zamanı inceleme için hesabınıza bağlı özel bir kayıtta saklanır.
+• Üyelik: Ürün, satın alma ve abonelik durumu ile hesap kimliği; Google Play ve Adapty üzerinden Premium erişimi doğrulamak, satın alma ve geri yüklemeyi yönetmek için işlenir. Kredi kartı bilgilerini uygulama toplamaz.
+• Teknik veriler: Ağ bağlantısı ve güvenlik kayıtları; Firebase ve reklam sağlayıcıları IP adresi ve cihaz bilgilerini hizmet güvenliği ve kötüye kullanımı önlemek için işleyebilir.
+• İsteğe bağlı kullanım analizi: Profilde ayrıca açarsanız Google Analytics for Firebase; ekran/açılım kullanımı, yorum ve satın alma akışı olayları, cihaz bilgileri ve uygulama örneği kimliğini işler. Bu özel olaylara ad, e-posta, hesap kimliği, doğum bilgisi veya yorum metni eklenmez. Analytics IP adreslerini kaydetmez veya saklamaz; bunun diğer sağlayıcıların IP işlemediği anlamına gelmediğine dikkat edin.
+• Bildirimler: Günlük hatırlatma tercihleriniz ve uygulama içi bildirimler. Premium tanıtım bildirimleri, Profilde bu hesap ve cihaz için ayrıca açmanız halinde gönderilir; Android bildirim izni de gereklidir.
 
-AstroSea mobil uygulaması, bireysel bir girişim olarak geliştirilmiş olup; kullanıcılarımızın ("İlgili Kişi") gizliliğine ve kişisel verilerinin güvenliğine en üst düzeyde önem vermekteyiz. Bu aydınlatma metni, AstroSea mobil uygulamasını ("Uygulama") kullanımınız sırasında elde edilen kişisel verilerinizin toplanma şekli, işlenme amaçları, hukuki sebepleri ve haklarınız konusunda sizi şeffaf bir şekilde bilgilendirmek amacıyla hazırlanmıştır.
+3. Yöntem ve hukuki sebepler
+Veriler uygulamadaki formlar, giriş/satın alma işlemleri ve ilgili hizmetlerin yazılım bileşenleri üzerinden elektronik olarak toplanır. Talep ettiğiniz hesap, yorum ve abonelik işlemleri sözleşmenin kurulması/ifası; gerekli güvenlik işlemleri temel haklarınıza zarar vermeyen meşru menfaat; uygulanabilir yasal kayıt ve resmi talepler hukuki yükümlülük sebepleriyle işlenir. İsteğe bağlı kullanım analizi ve Premium tanıtım bildirimleri ayrı açık rıza tercihlerine bağlıdır. Reddetmek uygulamanın kullanımını engellemez. Aydınlatma metnini okumak bu tercihlere veya reklam kişiselleştirmesine izin vermek değildir.
 
-2. Hangi Kişisel Verilerinizi İşliyoruz?
+4. Alıcılar ve yurt dışı işleme
+Firebase Authentication/Firestore/Cloud Functions hesap, profil ve güvenli sunucu işlemlerini; Google Play ile Adapty satın alma/üyelik işlemlerini; Groq yorum üretimini ve şehir koordinatları için konum sorgusunu; Google Analytics for Firebase izin verdiğiniz analizleri; Google AdMob ve UMP ödüllü reklamları ve reklam gizlilik tercihlerini sağlar. Veriler ilgili amaçla bu sağlayıcılara iletilebilir ve Türkiye dışındaki altyapılarda işlenebilir. Kanunen yetkili kurumlarla yalnızca hukuki şartlar çerçevesinde paylaşılabilir. Yurt dışı aktarımlar KVKK madde 9’daki aktarım koşullarına tabidir; bu metnin okunması aktarım güvencelerinin yerine geçmez.
 
-Uygulama üzerinden sunduğumuz astroloji ve tarot rehberliği hizmetlerinin doğası gereği, aşağıdaki kategorilerde yer alan kişisel verileriniz işlenmektedir:
+5. Reklamlar ve tercihleri değiştirme
+Ödüllü reklamlar isteğe bağlıdır. AdMob; IP’den yaklaşık konum, cihaz/reklam kimlikleri, reklam etkileşimi ve tanılama verilerini işleyebilir. AstroSea profilinizi veya yorum metninizi reklam isteğine eklemez. Gerekli bölgelerde Google UMP formu sunulur; gerektiğinde Profilde “Reklam gizlilik tercihleri” bağlantısı görünür. Kullanım analizi ve Premium tanıtım tercihleriniz Profilde başlangıçta kapalıdır, ayrı ayrı ve anında değiştirilebilir. Analiz tercihi bu kuruluma, tanıtım tercihi bu hesap ve cihaza aittir. Analizi kapatmak yeni ölçümü durdurur; önceki sunucu kayıtlarının silinmesi için ayrıca talepte bulunabilirsiniz.
 
-• Kimlik Bilgileri: Adınız, soyadınız (veya uygulamada kullandığınız takma ad).
+6. Saklama ve silme
+Profil ve hesaba bağlı Firestore kayıtları hesabınız kullanıldığı sürece tutulur; Profil > Hesabı Sil veya https://astrosea-3de22.web.app/account-deletion.html üzerinden silinebilir. Bu işlem Firebase hesabını ve o hesaba bağlı Firestore verilerini siler. Sağlayıcıların ayrı güvenlik, analiz ve ödeme kayıtları aynı işlemle otomatik silinmez; bunlara ilişkin silme talepleri için bizimle iletişime geçebilirsiniz. Hukuken tutulması gereken ödeme/güvenlik kayıtları ilgili zorunluluk süresince saklanabilir. Hesap silme Google Play aboneliğinizi iptal etmez; aboneliği Google Play’den ayrıca iptal etmelisiniz.
 
-• İletişim Bilgileri: E-posta adresiniz (Hesap doğrulama, şifre sıfırlama ve iletişim için).
-
-• Astrolojik İşlem Verileri: Doğum tarihiniz (gün/ay/yıl), doğum saatiniz ve doğum yeriniz (Şehir/Ülke).
-
-Not: Bu veriler, doğum haritanızın (Natal Chart) matematiksel olarak hesaplanması ve size özel burç yorumlarının oluşturulabilmesi için teknik bir zorunluluktur.
-
-• İşlem Güvenliği Bilgileri: IP adresiniz, cihaz kimlik bilgileri (Device ID), Firebase üzerindeki işlem kayıtları (Loglar), parola bilgileriniz (hashlenmiş/şifrelenmiş olarak).
-
-• Görsel ve İşitsel Kayıtlar: (Opsiyonel) Tarot açılımları için yüklediğiniz fotoğraflar veya profil fotoğrafınız.
-
-• Pazarlama Verileri: (Sadece açık rızanız olması halinde) Size özel kampanya veya duyuruların iletilmesi amacıyla işlenen veriler.
-
-3. Kişisel Verilerinizi Hangi Amaçlarla İşliyoruz?
-
-Toplanan kişisel verileriniz, Kanun'un 4., 5. ve 6. maddelerinde belirtilen kişisel veri işleme şartları dahilinde, aşağıdaki amaçlarla işlenmektedir:
-
-• Hizmetin İfası: Astrolojik haritaların çıkarılması, günlük burç yorumlarının iletilmesi ve tarot analizlerinin yapılması.
-
-• Üyelik İşlemleri: Kullanıcı kaydının açılması, Firebase Authentication altyapısı üzerinden "Verification" (doğrulama) mailinin gönderilmesi ve hesap güvenliğinin sağlanması.
-
-• Müşteri Destek: Sorun bildirimlerinizin alınması ve çözümlenmesi.
-
-• Uygulama Geliştirme: Uygulama içi hataların tespiti (Crashlytics vb.), performansın iyileştirilmesi ve kullanıcı deneyiminin (UX) geliştirilmesi.
-
-• Yasal Yükümlülükler: 5651 sayılı Kanun ve ilgili mevzuat gereği log kayıtlarının tutulması.
-
-4. Kişisel Verilerin Aktarılması
-
-Kişisel verileriniz, Kanun'un 8. ve 9. maddelerinde belirtilen şartlara uygun olarak; bir şirket bünyesinde değil, güvenli bulut hizmet sağlayıcıları üzerinde saklanmaktadır:
-
-• Teknik Altyapı Sağlayıcıları (Veri İşleyenler): Uygulamanın veritabanı, kimlik doğrulama ve sunucu hizmetleri Google Firebase (Google LLC) altyapısı üzerinde sağlanmaktadır. Verileriniz, Google'ın sağladığı yüksek güvenlik standartlarına sahip sunucularda şifreli olarak saklanmaktadır.
-
-Önemli Not: Google sunucularının yurt dışında bulunması sebebiyle, verileriniz teknik zorunluluk gereği yurt dışına aktarılmaktadır. Bu işlem için uygulama kayıt ekranında "Açık Rızanız" talep edilmektedir.
-
-• Yetkili Kamu Kurumları: Hukuki uyuşmazlıklarda veya yasal bir zorunluluk halinde (Örn: Savcılık talebi) adli makamlarla paylaşılabilir.
-
-• Ödeme Hizmet Sağlayıcıları: Uygulama içi satın alma yapmanız durumunda, ödeme işlemleri doğrudan Google Play Store veya Apple App Store ödeme sistemleri üzerinden gerçekleşir. Geliştirici olarak kredi kartı bilgilerinize erişimimiz ve saklama yetkimiz yoktur.
-
-5. Kişisel Veri Toplamanın Yöntemi ve Hukuki Sebebi
-
-Kişisel verileriniz; AstroSea mobil uygulaması aracılığıyla, elektronik ortamda, tamamen veya kısmen otomatik yollarla toplanmaktadır.
-
-Bu veriler, Kanun'un 5. maddesinde belirtilen aşağıdaki hukuki sebeplere dayanılarak işlenmektedir:
-
-• Sözleşmenin Kurulması ve İfası: Astroloji ve tarot hizmetinin sunulabilmesi için doğum bilgilerinizin işlenmesi zorunludur.
-
-• Açık Rıza: Sunucuların yurt dışında (Google Firebase) olması sebebiyle verilerin yurt dışına aktarımı için açık rızanız alınmaktadır.
-
-• Meşru Menfaat: Temel haklarınıza zarar vermemek kaydıyla, uygulamanın güvenliğinin sağlanması ve hataların giderilmesi.
-
-6. Veri Sahibi Olarak Haklarınız (Madde 11)
-
-Kanun'un 11. maddesi uyarınca, veri sorumlusu olan Geliştirici'ye başvurarak aşağıdaki haklarınızı kullanabilirsiniz:
-
-• Kişisel verilerinizin işlenip işlenmediğini öğrenme,
-
-• Kişisel verileriniz işlenmişse buna ilişkin bilgi talep etme,
-
-• Kişisel verilerinizin işlenme amacını ve bunların amacına uygun kullanılıp kullanılmadığını öğrenme,
-
-• Yurt içinde veya yurt dışında kişisel verilerinizin aktarıldığı üçüncü kişileri bilme,
-
-• Kişisel verilerinizin eksik veya yanlış işlenmiş olması hâlinde bunların düzeltilmesini isteme,
-
-• Kanun'da öngörülen şartlar çerçevesinde kişisel verilerinizin silinmesini veya yok edilmesini isteme.
-
-Reklam Gizlilik Tercihleri
-
-İsteğe bağlı ödüllü reklamlar Google AdMob ile sunulur. Google; IP adresi, cihaz/reklam tanımlayıcıları, reklam etkileşimleri ve tanılama verilerini bölgenize ve gizlilik tercihlerinize göre işleyebilir. AstroSea profil bilgilerinizi ve tarot yorumlarınızı reklam isteklerine eklemez. Gerekli bölgelerde Google UMP izin ekranı gösterilir. Tercihlerinizi, gerekli olduğunda Profil sayfasındaki "Reklam gizlilik tercihleri" bağlantısından değiştirebilirsiniz. Bu metnin kabulü reklam kişiselleştirmesine izin verdiğiniz anlamına gelmez. Ayrıntılar: https://policies.google.com/technologies/ads
-
-7. İletişim ve Başvuru
-
-KVKK kapsamındaki taleplerinizi, kimliğinizi tespit edici gerekli bilgiler ile birlikte aşağıdaki e-posta adresine iletebilirsiniz:
-
-E-posta: astrosea777@gmail.com
-
-Talebiniz, niteliğine göre en kısa sürede ve en geç 30 (otuz) gün içinde ücretsiz olarak sonuçlandırılacaktır.
+7. Haklarınız ve başvuru
+KVKK madde 11 kapsamında verilerinizin işlenip işlenmediğini öğrenme, bilgi isteme, amacını ve amaca uygun kullanımını öğrenme, yurt içi/dışı alıcıları öğrenme, yanlış/eksik verileri düzelttirme, şartları varsa silme/yok etme, bu işlemlerin alıcılara bildirilmesini isteme, yalnızca otomatik analiz sonucunda aleyhinize doğan sonuca itiraz ve kanuna aykırı işleme nedeniyle zararın giderilmesini isteme haklarınız vardır. Taleplerinizi astrosea777@gmail.com adresine iletebilirsiniz. Kimlik doğrulama için yalnızca gerekli bilgiler istenir; başvurular en geç 30 gün içinde yanıtlanır.
 """
 
     private const val ENGLISH_TEXT = """
-ASTROSEA PRIVACY POLICY AND CLARIFICATION TEXT
+ASTROSEA PRIVACY NOTICE
 
-Last Updated: October 26, 2026
+Last updated: November 4, 2026
 
-1. Who is the Data Controller?
+1. Controller and contact
+The controller of personal data for AstroSea is individual developer Deniz Can Demir. Contact for privacy requests and questions: astrosea777@gmail.com.
 
-In accordance with the Law on the Protection of Personal Data No. 6698 ("Law"), we, AstroSea ("Developer" or "AstroSea"), act as the data controller.
+2. Data and purposes
+• Account: Email, Firebase user ID and sign-in method; Google sign-in also provides a name and profile photo URL. These support account creation, sign-in and account security. Email/password authentication is handled by Firebase Authentication; the app does not save passwords in its profile database or device preferences. “Remember my email” remembers only the email.
+• Profile: Name/surname, birth date, birth time and birthplace (city/country) entered by you. Birth details support horoscope and birth-chart features and are not sent to Groq for tarot interpretation. To look up a location for zodiac calculations, Groq receives only the verified city and country names. The request contains no name, account identifier, birth date or birth time. Zodiac calculations run on your device. Your Sun, Rising and Moon signs are saved in your profile so you can see them on your other devices. Birthplace is not your current GPS location.
+• Readings: Spread type, selected cards/positions and language support interpretation and viewing saved readings. The server uses the account ID to enforce daily limits. The current Groq reading request does not include your name, email or birth details. If you report a reading, its text, your selected reason, any explanation you provide, and the report time are stored in a private record linked to your account for review.
+• Membership: Product, purchase/subscription status and account ID support Premium verification, purchases and restores through Google Play and Adapty. The app does not collect payment card details.
+• Technical data: Network and security records; Firebase and advertising providers may process IP addresses and device information to secure services and prevent abuse.
+• Optional usage analytics: If separately enabled in Profile, Google Analytics for Firebase processes screen/spread usage, reading and purchase-flow events, device information and an app instance identifier. Our custom events do not include names, emails, account IDs, birth details or reading text. Analytics does not log or store IP addresses; other providers may still process IP addresses.
+• Notifications: Daily reminder preferences and in-app notification history. Premium promotion notifications require a separate choice for this account on this device and Android notification permission.
 
-The AstroSea mobile application has been developed as an individual initiative; we attach the utmost importance to the privacy of our users ("Data Subject") and the security of their personal data. This clarification text has been prepared to transparently inform you about how your personal data obtained during your use of the AstroSea mobile application ("Application") is collected, the purposes of processing, legal reasons, and your rights.
+3. Collection and legal grounds
+Data is collected electronically through app forms, sign-in/purchase operations and service software components. Requested account, reading and subscription operations rely on establishing/performing the service contract; necessary security processing relies on legitimate interests that do not override your rights; applicable legal records and official requests rely on legal obligations. Optional usage analytics and Premium promotion notifications require separate consent choices. Declining does not prevent app use. Reading this notice does not grant these permissions or consent to personalised ads.
 
-2. Which Personal Data Do We Process?
+4. Recipients and processing abroad
+Firebase Authentication/Firestore/Cloud Functions provide account, profile and secure server services; Google Play and Adapty provide purchase/membership services; Groq generates readings and supplies city coordinates; Google Analytics for Firebase handles permitted analytics; Google AdMob and UMP provide rewarded ads and ad privacy choices. Data may be transmitted to these providers for the corresponding purpose and processed outside Türkiye. Legally authorised authorities may receive data where legal conditions apply. International transfers are subject to Article 9 of the Turkish Personal Data Protection Law; reading this notice does not replace the required transfer safeguards.
 
-Due to the nature of the astrology and tarot guidance services we offer through the Application, your personal data in the following categories is processed:
+5. Ads and changing choices
+Rewarded ads are optional. AdMob may process approximate location derived from IP, device/advertising identifiers, ad interactions and diagnostics. AstroSea does not add your profile or reading text to ad requests. Google UMP forms appear where required; the Profile page provides “Ad privacy choices” when applicable. Usage analytics and Premium promotions are off by default and can be changed independently and immediately in Profile. Analytics choice applies to this installation; promotion choice applies to this account on this device. Disabling analytics stops new measurement; contact us separately to request erasure of previous server records.
 
-• Identity Information: Your name, surname (or the nickname you use in the application).
+6. Retention and deletion
+Profile and account-linked Firestore records are kept while your account is in use. Delete your account via Profile > Delete Account or https://astrosea-3de22.web.app/account-deletion.html. This deletes the Firebase account and associated Firestore data. Separate provider security, analytics and payment records are not automatically erased by the same operation; contact us for related erasure requests. Legally required payment/security records may be retained for the relevant mandatory period. Account deletion does not cancel a Google Play subscription; cancel it separately in Google Play.
 
-• Contact Information: Your e-mail address (For account verification, password reset, and communication).
-
-• Astrological Transaction Data: Your birth date (day/month/year), birth time, and birth place (City/Country).
-
-Note: This data is a technical necessity for the mathematical calculation of your natal chart and the creation of personalized horoscope comments.
-
-• Transaction Security Information: Your IP address, device identity information (Device ID), transaction records on Firebase (Logs), password information (stored as hashed/encrypted).
-
-• Visual and Audio Records: (Optional) Photos you upload for tarot readings or your profile photo.
-
-• Marketing Data: (Only with your explicit consent) Data processed for the purpose of transmitting campaigns or announcements specific to you.
-
-3. For What Purposes Do We Process Your Personal Data?
-
-Your collected personal data is processed within the scope of personal data processing conditions specified in Articles 4, 5, and 6 of the Law, for the following purposes:
-
-• Performance of the Service: Creating astrological charts, transmitting daily horoscope comments, and performing tarot analyses.
-
-• Membership Transactions: Creating user registration, sending "Verification" emails via Firebase Authentication infrastructure, and ensuring account security.
-
-• Customer Support: Receiving and resolving your problem notifications.
-
-• Application Development: Detecting in-app errors (Crashlytics, etc.), improving performance, and enhancing user experience (UX).
-
-• Legal Obligations: Keeping log records in accordance with Law No. 5651 and relevant legislation.
-
-4. Transfer of Personal Data
-
-Your personal data is stored on secure cloud service providers, not within a corporate entity, in accordance with the conditions specified in Articles 8 and 9 of the Law:
-
-• Technical Infrastructure Providers (Data Processors): The application's database, authentication, and server services are provided on Google Firebase (Google LLC) infrastructure. Your data is stored encrypted on servers with high-security standards provided by Google.
-
-Important Note: Since Google servers are located abroad, your data is transferred abroad due to technical necessity. Your "Explicit Consent" is requested on the application registration screen for this process.
-
-• Authorized Public Institutions: It may be shared with judicial authorities in case of legal disputes or a legal obligation (e.g., Prosecutor's request).
-
-• Payment Service Providers: If you make an in-app purchase, payment transactions are carried out directly through Google Play Store or Apple App Store payment systems. As the Developer, we do not have access to or authority to store your credit card information.
-
-5. Method and Legal Reason for Personal Data Collection
-
-Your personal data is collected electronically, wholly or partially by automated means, via the AstroSea mobile application.
-
-This data is processed based on the following legal reasons specified in Article 5 of the Law:
-
-• Establishment and Performance of the Contract: Processing your birth information is mandatory to provide astrology and tarot services.
-
-• Explicit Consent: Since the servers are located abroad (Google Firebase), your explicit consent is obtained for the transfer of data abroad.
-
-• Legitimate Interest: Ensuring the security of the application and correcting errors, provided that it does not harm your fundamental rights.
-
-6. Your Rights as a Data Owner (Article 11)
-
-In accordance with Article 11 of the Law, you can exercise the following rights by applying to the Developer, who is the data controller:
-
-• To learn whether your personal data is processed,
-
-• To request information if your personal data has been processed,
-
-• To learn the purpose of processing your personal data and whether they are used appropriately for their purpose,
-
-• To know the third parties to whom your personal data is transferred domestically or abroad,
-
-• To request correction of your personal data if it is incomplete or incorrectly processed,
-
-• To request the deletion or destruction of your personal data within the framework of the conditions stipulated in the Law.
-
-Ad Privacy Choices
-
-Optional rewarded ads are provided by Google AdMob. Google may process IP addresses, device/advertising identifiers, ad interactions and diagnostics depending on your region and privacy choices. AstroSea does not add your profile information or tarot interpretations to ad requests. A Google UMP consent form is shown where required. You can change your choices through "Ad privacy choices" on the Profile page when required. Accepting this policy does not mean consenting to personalised advertising. Details: https://policies.google.com/technologies/ads
-
-7. Contact and Application
-
-You can submit your requests within the scope of KVKK, along with the necessary information to identify your identity, to the following e-mail address:
-
-E-mail: astrosea777@gmail.com
-
-Your request will be concluded free of charge as soon as possible and within 30 (thirty) days at the latest, depending on its nature.
+7. Rights and requests
+Under Article 11 of Turkish Law No. 6698 you may learn whether data is processed, request information, learn processing purposes and appropriate use, learn domestic/international recipients, request correction, erasure/destruction where conditions apply and notification of those actions to recipients, object to an adverse result based exclusively on automated analysis, and seek compensation for unlawful processing. Send requests to astrosea777@gmail.com. Only information necessary to verify identity is requested; requests are answered within 30 days. Other rights available under applicable local law are unaffected.
 """
 }

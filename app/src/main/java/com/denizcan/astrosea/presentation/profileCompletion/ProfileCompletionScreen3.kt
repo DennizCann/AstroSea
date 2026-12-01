@@ -4,6 +4,8 @@ import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
@@ -17,12 +19,15 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.Font
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.denizcan.astrosea.R
+import com.denizcan.astrosea.presentation.components.BirthPlaceField
+import com.denizcan.astrosea.presentation.components.BirthPlaces
 import kotlinx.coroutines.launch
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -37,23 +42,6 @@ fun ProfileCompletionScreen3(
     val isLoading by viewModel.isLoading.collectAsState()
     val scope = rememberCoroutineScope()
     
-    // Ülke ve şehir listeleri
-    val countryList = listOf("Türkiye", "Almanya")
-    val turkeyCities = listOf(
-        "Adana", "Adıyaman", "Afyonkarahisar", "Ağrı", "Amasya", "Ankara", "Antalya", "Artvin", "Aydın", "Balıkesir", "Bilecik", "Bingöl", "Bitlis", "Bolu", "Burdur", "Bursa", "Çanakkale", "Çankırı", "Çorum", "Denizli", "Diyarbakır", "Edirne", "Elazığ", "Erzincan", "Erzurum", "Eskişehir", "Gaziantep", "Giresun", "Gümüşhane", "Hakkari", "Hatay", "Isparta", "Mersin", "İstanbul", "İzmir", "Kars", "Kastamonu", "Kayseri", "Kırklareli", "Kırşehir", "Kocaeli", "Konya", "Kütahya", "Malatya", "Manisa", "Kahramanmaraş", "Mardin", "Muğla", "Muş", "Nevşehir", "Niğde", "Ordu", "Rize", "Sakarya", "Samsun", "Siirt", "Sinop", "Sivas", "Tekirdağ", "Tokat", "Trabzon", "Tunceli", "Şanlıurfa", "Uşak", "Van", "Yozgat", "Zonguldak", "Aksaray", "Bayburt", "Karaman", "Kırıkkale", "Batman", "Şırnak", "Bartın", "Ardahan", "Iğdır", "Yalova", "Karabük", "Kilis", "Osmaniye", "Düzce"
-    )
-    val germanyCities = listOf(
-        "Berlin", "Hamburg", "Münih", "Köln", "Frankfurt", "Stuttgart", "Düsseldorf", "Dortmund", "Essen", "Leipzig", "Bremen", "Dresden", "Hannover", "Nürnberg", "Duisburg", "Bochum", "Wuppertal", "Bielefeld", "Bonn", "Münster", "Karlsruhe", "Mannheim", "Augsburg", "Wiesbaden", "Gelsenkirchen", "Mönchengladbach", "Braunschweig", "Chemnitz", "Kiel", "Aachen", "Halle", "Magdeburg", "Freiburg", "Krefeld", "Lübeck", "Oberhausen", "Erfurt", "Mainz", "Rostock", "Kassel", "Hagen", "Hamm", "Saarbrücken", "Mülheim", "Potsdam", "Ludwigshafen", "Oldenburg", "Leverkusen", "Osnabrück", "Solingen", "Heidelberg", "Herne", "Neuss", "Darmstadt", "Paderborn", "Regensburg", "Ingolstadt", "Würzburg", "Wolfsburg", "Offenbach", "Ulm", "Heilbronn", "Pforzheim", "Göttingen", "Bottrop", "Trier", "Recklinghausen", "Reutlingen", "Bremerhaven", "Koblenz", "Bergisch Gladbach", "Jena", "Remscheid", "Erlangen", "Moers", "Siegen", "Hildesheim", "Salzgitter"
-    )
-    
-    val cityList = when (birthCountry) {
-        "Almanya" -> germanyCities
-        else -> turkeyCities
-    }
-    
-    var countryExpanded by remember { mutableStateOf(false) }
-    var cityExpanded by remember { mutableStateOf(false) }
-
     Box(
         modifier = Modifier.fillMaxSize()
     ) {
@@ -67,6 +55,8 @@ fun ProfileCompletionScreen3(
         Column(
             modifier = Modifier
                 .fillMaxSize()
+                .imePadding()
+                .verticalScroll(rememberScrollState())
                 .padding(24.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.Center
@@ -84,136 +74,46 @@ fun ProfileCompletionScreen3(
                 modifier = Modifier.padding(bottom = 32.dp)
             )
 
-            // Ülke Dropdown
-            ExposedDropdownMenuBox(
-                expanded = countryExpanded,
-                onExpandedChange = { countryExpanded = !countryExpanded }
-            ) {
-                OutlinedTextField(
-                    value = birthCountry,
-                    onValueChange = {},
-                    readOnly = true,
-                    placeholder = { 
-                        Text(
-                            stringResource(R.string.onb_profile_country_hint),
-                            style = MaterialTheme.typography.bodyMedium.copy(
-                                fontFamily = FontFamily(Font(R.font.cormorantgaramond_regular)),
-                                fontSize = 18.sp
-                            ),
-                            color = Color.White.copy(alpha = 0.7f)
-                        ) 
-                    },
-                    trailingIcon = { 
-                        ExposedDropdownMenuDefaults.TrailingIcon(expanded = countryExpanded) 
-                    },
-                    singleLine = true,
-                    textStyle = MaterialTheme.typography.bodyLarge.copy(
-                        fontFamily = FontFamily(Font(R.font.cormorantgaramond_regular)),
-                        fontSize = 20.sp
-                    ),
-                    colors = OutlinedTextFieldDefaults.colors(
-                        focusedTextColor = Color.White,
-                        unfocusedTextColor = Color.White,
-                        disabledTextColor = Color.White,
-                        focusedBorderColor = Color.White.copy(alpha = 0.8f),
-                        unfocusedBorderColor = Color.White.copy(alpha = 0.5f),
-                        cursorColor = Color.White,
-                        focusedContainerColor = Color.Black.copy(alpha = 0.6f),
-                        unfocusedContainerColor = Color.Black.copy(alpha = 0.6f)
-                    ),
-                    modifier = Modifier
-                        .menuAnchor()
-                        .fillMaxWidth()
-                        .background(
-                            color = Color.Black.copy(alpha = 0.6f),
-                            shape = RoundedCornerShape(12.dp)
-                        ),
-                    shape = RoundedCornerShape(12.dp)
-                )
-                ExposedDropdownMenu(
-                    expanded = countryExpanded,
-                    onDismissRequest = { countryExpanded = false }
-                ) {
-                    countryList.forEach { country ->
-                        DropdownMenuItem(
-                            text = { Text(country) },
-                            onClick = {
-                                viewModel.updateBirthCountry(country)
-                                // Ülke değiştiğinde şehri temizle
-                                viewModel.updateBirthCity("")
-                                countryExpanded = false
-                            }
-                        )
-                    }
+            val placeFont = FontFamily(Font(R.font.cormorantgaramond_regular))
+            val placeTextStyle = MaterialTheme.typography.bodyLarge.copy(fontFamily = placeFont, fontSize = 20.sp)
+            val placeColors = OutlinedTextFieldDefaults.colors(
+                focusedTextColor = Color.White,
+                unfocusedTextColor = Color.White,
+                focusedBorderColor = Color.White.copy(alpha = 0.8f),
+                unfocusedBorderColor = Color.White.copy(alpha = 0.5f),
+                cursorColor = Color.White,
+                focusedContainerColor = Color.Black.copy(alpha = 0.6f),
+                unfocusedContainerColor = Color.Black.copy(alpha = 0.6f)
+            )
+
+            BirthPlaceField(
+                value = birthCountry,
+                onValueChange = viewModel::updateBirthCountry,
+                suggestions = BirthPlaces.countries,
+                textStyle = placeTextStyle,
+                colors = placeColors,
+                shape = RoundedCornerShape(12.dp),
+                imeAction = ImeAction.Next,
+                placeholder = {
+                    Text(stringResource(R.string.onb_profile_country_hint), fontFamily = placeFont,
+                        fontSize = 18.sp, color = Color.White.copy(alpha = 0.7f))
                 }
-            }
+            )
 
             Spacer(modifier = Modifier.height(20.dp))
 
-            // Şehir Dropdown
-            ExposedDropdownMenuBox(
-                expanded = cityExpanded,
-                onExpandedChange = { cityExpanded = !cityExpanded }
-            ) {
-                OutlinedTextField(
-                    value = birthCity,
-                    onValueChange = {},
-                    readOnly = true,
-                    placeholder = { 
-                        Text(
-                            stringResource(R.string.onb_profile_city_hint),
-                            style = MaterialTheme.typography.bodyMedium.copy(
-                                fontFamily = FontFamily(Font(R.font.cormorantgaramond_regular)),
-                                fontSize = 18.sp
-                            ),
-                            color = Color.White.copy(alpha = 0.7f)
-                        ) 
-                    },
-                    trailingIcon = { 
-                        ExposedDropdownMenuDefaults.TrailingIcon(expanded = cityExpanded) 
-                    },
-                    singleLine = true,
-                    enabled = birthCountry.isNotEmpty(),
-                    textStyle = MaterialTheme.typography.bodyLarge.copy(
-                        fontFamily = FontFamily(Font(R.font.cormorantgaramond_regular)),
-                        fontSize = 20.sp
-                    ),
-                    colors = OutlinedTextFieldDefaults.colors(
-                        focusedTextColor = Color.White,
-                        unfocusedTextColor = Color.White,
-                        disabledTextColor = Color.White.copy(alpha = 0.5f),
-                        focusedBorderColor = Color.White.copy(alpha = 0.8f),
-                        unfocusedBorderColor = Color.White.copy(alpha = 0.5f),
-                        disabledBorderColor = Color.White.copy(alpha = 0.5f),
-                        cursorColor = Color.White,
-                        focusedContainerColor = Color.Black.copy(alpha = 0.6f),
-                        unfocusedContainerColor = Color.Black.copy(alpha = 0.6f),
-                        disabledContainerColor = Color.Black.copy(alpha = 0.6f)
-                    ),
-                    modifier = Modifier
-                        .menuAnchor()
-                        .fillMaxWidth()
-                        .background(
-                            color = Color.Black.copy(alpha = 0.6f),
-                            shape = RoundedCornerShape(12.dp)
-                        ),
-                    shape = RoundedCornerShape(12.dp)
-                )
-                ExposedDropdownMenu(
-                    expanded = cityExpanded,
-                    onDismissRequest = { cityExpanded = false }
-                ) {
-                    cityList.forEach { city ->
-                        DropdownMenuItem(
-                            text = { Text(city) },
-                            onClick = {
-                                viewModel.updateBirthCity(city)
-                                cityExpanded = false
-                            }
-                        )
-                    }
+            BirthPlaceField(
+                value = birthCity,
+                onValueChange = viewModel::updateBirthCity,
+                suggestions = BirthPlaces.citiesFor(birthCountry),
+                textStyle = placeTextStyle,
+                colors = placeColors,
+                shape = RoundedCornerShape(12.dp),
+                placeholder = {
+                    Text(stringResource(R.string.onb_profile_city_hint), fontFamily = placeFont,
+                        fontSize = 18.sp, color = Color.White.copy(alpha = 0.7f))
                 }
-            }
+            )
 
             Spacer(modifier = Modifier.height(28.dp))
 

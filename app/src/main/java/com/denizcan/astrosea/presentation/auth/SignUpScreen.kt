@@ -18,8 +18,6 @@ import androidx.compose.ui.unit.dp
 import com.denizcan.astrosea.R
 import com.denizcan.astrosea.presentation.components.AstroTopBar
 import com.google.firebase.auth.FirebaseAuth
-import com.google.firebase.firestore.FieldValue
-import com.google.firebase.firestore.FirebaseFirestore
 import kotlinx.coroutines.tasks.await
 import kotlinx.coroutines.launch
 import androidx.compose.foundation.background
@@ -35,7 +33,7 @@ import com.denizcan.astrosea.presentation.components.KvkkDialog
 @Composable
 fun SignUpScreen(
     onNavigateToSignIn: () -> Unit,
-    onSignUpSuccess: (String, String, Boolean) -> Unit, // kvkkAccepted parametresi eklendi
+    onSignUpSuccess: () -> Unit,
     onBackClick: () -> Unit
 ) {
     var email by remember { mutableStateOf("") }
@@ -204,11 +202,26 @@ fun SignUpScreen(
                                     password != confirmPassword -> errorMessage = context.getString(R.string.auth_error_passwords_mismatch)
                                     !kvkkAccepted -> errorMessage = context.getString(R.string.auth_error_kvkk_required)
                                     else -> {
-                                        // Email doğrulama ekranına yönlendir
-                                        onSignUpSuccess(email, password, kvkkAccepted)
+                                        scope.launch {
+                                            isLoading = true
+                                            try {
+                                                requireNotNull(auth.createUserWithEmailAndPassword(email.trim(), password).await().user)
+                                                com.denizcan.astrosea.util.PrivacyPreferences.markNoticeRead(context)
+                                                password = ""
+                                                confirmPassword = ""
+                                                onSignUpSuccess()
+                                            } catch (error: kotlinx.coroutines.CancellationException) {
+                                                throw error
+                                            } catch (error: Exception) {
+                                                errorMessage = context.getString(R.string.privacy_registration_failed)
+                                            } finally {
+                                                isLoading = false
+                                            }
+                                        }
                                     }
                                 }
                             },
+                            enabled = !isLoading,
                             modifier = Modifier
                                 .fillMaxWidth()
                                 .height(56.dp)
@@ -410,4 +423,4 @@ private fun SignUpScreenWithErrorPreview() {
             textAlign = TextAlign.Center
         )
     }
-} 
+}

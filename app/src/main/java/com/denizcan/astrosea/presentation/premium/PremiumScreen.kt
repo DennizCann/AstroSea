@@ -43,7 +43,8 @@ import com.denizcan.astrosea.util.LanguageManager
 @Composable
 fun PremiumScreen(
     onNavigateBack: () -> Unit,
-    onPurchaseComplete: () -> Unit = {}
+    onPurchaseComplete: () -> Unit = {},
+    entrySource: String = "other"
 ) {
     BackHandler(onBack = onNavigateBack)
     val context = LocalContext.current
@@ -95,14 +96,17 @@ fun PremiumScreen(
                 Box(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .padding(16.dp)
+                        .windowInsetsPadding(
+                            WindowInsets.safeDrawing.only(WindowInsetsSides.Top + WindowInsetsSides.Horizontal)
+                        )
+                        .padding(horizontal = 24.dp, vertical = 12.dp)
                 ) {
                     // Close button (sağ üst)
                     IconButton(
                         onClick = onNavigateBack,
                         modifier = Modifier
                             .align(Alignment.TopEnd)
-                            .size(42.dp)
+                            .size(48.dp)
                             .background(
                                 brush = Brush.radialGradient(
                                     colors = listOf(
@@ -131,52 +135,9 @@ fun PremiumScreen(
                     .verticalScroll(rememberScrollState()),
                 horizontalAlignment = Alignment.CenterHorizontally
             ) {
+                Spacer(modifier = Modifier.height(8.dp))
+                PremiumHeader()
                 Spacer(modifier = Modifier.height(16.dp))
-                
-                // Logo
-                Icon(
-                    painter = painterResource(id = R.drawable.astrosea_logo),
-                    contentDescription = stringResource(R.string.cd_logo),
-                    modifier = Modifier.size(80.dp),
-                    tint = Color(0xFFD4AF37)
-                )
-                
-                Spacer(modifier = Modifier.height(24.dp))
-                
-                // Başlık
-                Text(
-                    text = stringResource(R.string.prem_upgrade_title),
-                    style = MaterialTheme.typography.headlineLarge.copy(
-                        fontFamily = FontFamily(Font(R.font.cinzel_bold)),
-                        fontSize = 32.sp,
-                        fontWeight = FontWeight.Bold,
-                        letterSpacing = 1.sp
-                    ),
-                    color = Color(0xFFD4AF37),
-                    textAlign = TextAlign.Center
-                )
-                
-                Spacer(modifier = Modifier.height(12.dp))
-                
-                // Alt başlık
-                Text(
-                    text = stringResource(R.string.prem_upgrade_subtitle),
-                    style = MaterialTheme.typography.bodyLarge.copy(
-                        fontFamily = FontFamily(Font(R.font.cormorantgaramond_regular)),
-                        fontSize = 16.sp,
-                        lineHeight = 22.sp
-                    ),
-                    color = Color.White.copy(alpha = 0.9f),
-                    textAlign = TextAlign.Center
-                )
-                
-                Spacer(modifier = Modifier.height(32.dp))
-                
-                // Premium Özellikler
-                PremiumFeaturesList()
-                
-                Spacer(modifier = Modifier.height(32.dp))
-                
                 // Fiyatlandırma Başlığı
                 Text(
                     text = stringResource(R.string.prem_choose_plan),
@@ -188,9 +149,9 @@ fun PremiumScreen(
                     color = Color.White,
                     textAlign = TextAlign.Center
                 )
-                
-                Spacer(modifier = Modifier.height(20.dp))
-                
+
+                Spacer(modifier = Modifier.height(12.dp))
+
                 // Loading durumu
                 if (uiState.isLoading) {
                     CircularProgressIndicator(
@@ -209,19 +170,22 @@ fun PremiumScreen(
                             Text(stringResource(R.string.prem_retry_products), color = Color(0xFFD4AF37))
                         }
                     }
-                    // Pricing Cards
-                    uiState.products.forEachIndexed { index, product ->
-                        PricingCard(
-                            product = product,
-                            isSelected = uiState.selectedProductIndex == index,
-                            onSelect = { viewModel.selectProduct(index) }
-                        )
-                        Spacer(modifier = Modifier.height(16.dp))
+                    Column(
+                        modifier = Modifier.fillMaxWidth(),
+                        verticalArrangement = Arrangement.spacedBy(12.dp)
+                    ) {
+                        uiState.products.forEachIndexed { index, product ->
+                            PricingCard(
+                                product = product,
+                                isSelected = uiState.selectedProductIndex == index,
+                                onSelect = { viewModel.selectProduct(index) }
+                            )
+                        }
                     }
                 }
                 
-                Spacer(modifier = Modifier.height(24.dp))
-                
+                Spacer(modifier = Modifier.height(16.dp))
+
                 // Ödemeye Geç Butonu
                 Button(
                     onClick = { viewModel.showPurchaseConfirmation() },
@@ -309,6 +273,9 @@ fun PremiumScreen(
                 
                 Spacer(modifier = Modifier.height(16.dp))
                 
+                PremiumFeaturesList()
+                Spacer(modifier = Modifier.height(16.dp))
+
                 // Satın Almaları Geri Yükle
                 TextButton(
                     onClick = { viewModel.restorePurchases() },
@@ -364,7 +331,7 @@ fun PremiumScreen(
                 onConfirm = {
                     val activity = context as? Activity
                     if (activity != null) {
-                        viewModel.startPurchase(activity)
+                        viewModel.startPurchase(activity, entrySource)
                     }
                 },
                 onDismiss = { viewModel.dismissConfirmDialog() }
@@ -535,11 +502,51 @@ private fun SubscriptionTermsDialog(onDismiss: () -> Unit) {
 }
 
 @Composable
+private fun PremiumHeader() {
+    Column(horizontalAlignment = Alignment.CenterHorizontally) {
+        Row(
+            horizontalArrangement = Arrangement.spacedBy(10.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Icon(
+                painter = painterResource(id = R.drawable.astrosea_logo),
+                contentDescription = stringResource(R.string.cd_logo),
+                modifier = Modifier.size(40.dp),
+                tint = Color(0xFFD4AF37)
+            )
+            Text(
+                text = stringResource(R.string.prem_upgrade_title),
+                modifier = Modifier.weight(1f, fill = false),
+                style = MaterialTheme.typography.titleLarge.copy(
+                    fontFamily = FontFamily(Font(R.font.cinzel_bold)),
+                    fontSize = 22.sp,
+                    lineHeight = 28.sp,
+                    fontWeight = FontWeight.Bold
+                ),
+                color = Color(0xFFD4AF37),
+                textAlign = TextAlign.Center
+            )
+        }
+        Spacer(modifier = Modifier.height(8.dp))
+        Text(
+            text = stringResource(R.string.prem_upgrade_subtitle),
+            style = MaterialTheme.typography.bodyLarge.copy(
+                fontFamily = FontFamily(Font(R.font.cormorantgaramond_regular)),
+                fontSize = 16.sp,
+                lineHeight = 20.sp
+            ),
+            color = Color.White.copy(alpha = 0.9f),
+            textAlign = TextAlign.Center
+        )
+    }
+}
+
+@Composable
 private fun PremiumFeaturesList() {
     val features = listOf(
         stringResource(R.string.prem_feature_1),
-        stringResource(R.string.prem_feature_2),
         stringResource(R.string.prem_feature_3),
+        stringResource(R.string.prem_feature_2),
         stringResource(R.string.prem_feature_6)
     )
     
@@ -850,35 +857,11 @@ private fun PremiumScreenContentPreview() {
                 .verticalScroll(rememberScrollState()),
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
-            // Başlık
+            PremiumHeader()
+            Spacer(modifier = Modifier.height(16.dp))
+
             Text(
-                text = "Premium'a Yükseltin",
-                style = MaterialTheme.typography.headlineLarge.copy(
-                    fontSize = 28.sp,
-                    fontWeight = FontWeight.Bold
-                ),
-                color = Color(0xFFD4AF37),
-                textAlign = TextAlign.Center
-            )
-            
-            Spacer(modifier = Modifier.height(8.dp))
-            
-            Text(
-                text = stringResource(R.string.prem_upgrade_subtitle),
-                style = MaterialTheme.typography.bodyLarge,
-                color = Color.White.copy(alpha = 0.9f),
-                textAlign = TextAlign.Center
-            )
-            
-            Spacer(modifier = Modifier.height(24.dp))
-            
-            // Özellikler
-            PremiumFeaturesList()
-            
-            Spacer(modifier = Modifier.height(24.dp))
-            
-            Text(
-                text = "Planınızı Seçin",
+                text = stringResource(R.string.prem_choose_plan),
                 style = MaterialTheme.typography.titleLarge.copy(
                     fontSize = 20.sp,
                     fontWeight = FontWeight.Bold
@@ -941,10 +924,13 @@ private fun PremiumScreenContentPreview() {
             Spacer(modifier = Modifier.height(12.dp))
             
             Text(
-                text = "İstediğiniz zaman iptal edebilirsiniz",
+                text = stringResource(R.string.prem_cancel_anytime),
                 style = MaterialTheme.typography.bodySmall,
-                color = Color.White.copy(alpha = 0.6f)
+                color = Color.White.copy(alpha = 0.6f),
+                textAlign = TextAlign.Center
             )
+            Spacer(modifier = Modifier.height(16.dp))
+            PremiumFeaturesList()
         }
     }
 }

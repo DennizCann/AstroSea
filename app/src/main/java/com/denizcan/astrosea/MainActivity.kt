@@ -5,6 +5,7 @@ import android.util.Log
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.compose.setContent
+import androidx.activity.SystemBarStyle
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
@@ -107,7 +108,7 @@ class MainActivity : ComponentActivity() {
         
         super.onCreate(savedInstanceState)
         
-        enableEdgeToEdge()
+        enableEdgeToEdge(statusBarStyle = SystemBarStyle.dark(Color.TRANSPARENT))
 
         lifecycleScope.launch {
             lifecycle.currentStateFlow.first { it.isAtLeast(Lifecycle.State.RESUMED) }
@@ -138,7 +139,7 @@ class MainActivity : ComponentActivity() {
             // Kullanıcı değiştiğinde uygulama durumunu güncelle
             if (user != null) {
                 // Log işlemi ekleyelim - hata ayıklama için
-                Log.d("Auth", "User logged in: ${user.uid}, email: ${user.email}")
+                Log.d("Auth", "User signed in")
                 
                 // Kullanıcının profil tercihine göre günlük bildirim alarmlarını kur.
                 if (DailyNotificationScheduler.areDailyNotificationsEnabled(this)) {
@@ -170,6 +171,17 @@ class MainActivity : ComponentActivity() {
             var googleSignInInProgress by remember { mutableStateOf(false) }
             var pendingPremiumPromptUid by rememberSaveable { mutableStateOf<String?>(null) }
             val premiumPromptStore = remember { PremiumPromptStore(context) }
+            var lastAnalyticsEntryId by rememberSaveable { mutableStateOf<String?>(null) }
+            LaunchedEffect(navController) {
+                navController.currentBackStackEntryFlow.collect { entry ->
+                    if (lastAnalyticsEntryId != entry.id) {
+                        lastAnalyticsEntryId = entry.id
+                        com.denizcan.astrosea.util.AppAnalytics.featureName(entry.destination.route)?.let { feature ->
+                            com.denizcan.astrosea.util.AppAnalytics.log(context, "feature_opened", "feature_name" to feature)
+                        }
+                    }
+                }
+            }
 
             fun showGoogleSignInError() {
                 android.widget.Toast.makeText(
@@ -407,12 +419,8 @@ class MainActivity : ComponentActivity() {
                         )
                     }
                     
-                    composable(Screen.EmailValidation.route) { backStackEntry ->
-                        val email = backStackEntry.arguments?.getString("email") ?: ""
-                        val password = backStackEntry.arguments?.getString("password") ?: ""
+                    composable(Screen.EmailValidation.route) {
                         EmailValidationScreen(
-                            email = email,
-                            password = password,
                             onEmailVerified = {
                                 // Email doğrulandıktan sonra profil tamamlama kontrolü
                                 scope.launch {
@@ -502,6 +510,7 @@ class MainActivity : ComponentActivity() {
                                                 .document(uid)
                                                 .get()
                                                 .await()
+                                            sharedProfileViewModel.calculateZodiacAfterOnboarding(uid, userDoc.data)
                                             userDoc.getBoolean("hasSeenIntroduction") ?: false
                                         } catch (e: Exception) {
                                             android.util.Log.e("MainActivity", "Error checking hasSeenIntroduction", e)
@@ -540,7 +549,7 @@ class MainActivity : ComponentActivity() {
                                             .document(uid)
                                             .update("hasSeenIntroduction", true)
                                             .await()
-                                        android.util.Log.d("MainActivity", "hasSeenIntroduction set to true for user: $uid")
+                                        android.util.Log.d("MainActivity", "Introduction status saved")
                                     } catch (e: Exception) {
                                         android.util.Log.e("MainActivity", "Error setting hasSeenIntroduction", e)
                                     }
@@ -610,6 +619,7 @@ class MainActivity : ComponentActivity() {
                                     homeEntry.lifecycle.currentState == Lifecycle.State.RESUMED &&
                                     navController.currentDestination?.route == Screen.Home.route) {
                                     premiumPromptStore.recordShown(uid)
+                                    homeEntry.savedStateHandle["premium_prompt_automatic"] = true
                                     navController.navigate(Screen.Premium.route) { launchSingleTop = true }
                                 }
                             } catch (error: CancellationException) {
@@ -785,6 +795,7 @@ class MainActivity : ComponentActivity() {
                     }
                     composable("more") {
                         MoreScreen(
+                            profileViewModel = sharedProfileViewModel,
                             onNavigateBack = { appNavigator.popBack() },
                             onNavigateToPremium = { appNavigator.navigate(Screen.Premium.route) }
                         )
@@ -837,10 +848,24 @@ class MainActivity : ComponentActivity() {
                     }
                     
                     composable(Screen.Premium.route) {
+                        val entrySource = rememberSaveable {
+                            val previous = navController.previousBackStackEntry
+                            if (previous?.savedStateHandle?.remove<Boolean>("premium_prompt_automatic") == true) {
+                                "automatic_home"
+                            } else {
+                                com.denizcan.astrosea.util.AppAnalytics.premiumSource(previous?.destination?.route)
+                            }
+                        }
+                        var openedLogged by rememberSaveable { mutableStateOf(false) }
                         LaunchedEffect(Unit) {
                             FirebaseAuth.getInstance().currentUser?.uid?.let(premiumPromptStore::recordShown)
+                            if (!openedLogged) {
+                                com.denizcan.astrosea.util.AppAnalytics.log(context, "premium_opened", "entry_source" to entrySource)
+                                openedLogged = true
+                            }
                         }
                         com.denizcan.astrosea.presentation.premium.PremiumScreen(
+                            entrySource = entrySource,
                             onNavigateBack = {
                                 FirebaseAuth.getInstance().currentUser?.uid?.let(premiumPromptStore::recordDismissed)
                                 appNavigator.popBack()

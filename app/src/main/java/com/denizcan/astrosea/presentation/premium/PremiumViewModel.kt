@@ -155,7 +155,7 @@ class PremiumViewModel(
     /**
      * Satın almayı başlat
      */
-    fun startPurchase(activity: Activity) {
+    fun startPurchase(activity: Activity, entrySource: String = "other") {
         val selectedProduct = _uiState.value.products.getOrNull(_uiState.value.selectedProductIndex)
         if (selectedProduct == null) {
             _uiState.value = _uiState.value.copy(errorMessage = localizedContext.getString(R.string.prem_select_plan))
@@ -173,7 +173,7 @@ class PremiumViewModel(
                 if (membership.hasAccess) {
                     _uiState.value = _uiState.value.copy(isPurchasing = false, purchaseSuccess = true)
                 } else {
-                    billingManager.launchPurchaseFlow(activity, selectedProduct.productId)
+                    billingManager.launchPurchaseFlow(activity, selectedProduct.productId, entrySource)
                 }
             } catch (error: Exception) {
                 _uiState.value = _uiState.value.copy(isPurchasing = false,

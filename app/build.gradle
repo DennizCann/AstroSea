@@ -9,12 +9,18 @@ android {
     namespace 'com.denizcan.astrosea'
     compileSdk 36
 
+    bundle {
+        language {
+            enableSplit = false
+        }
+    }
+
     defaultConfig {
         applicationId "com.denizcan.astrosea"
         minSdk 24
         targetSdk 36
-        versionCode 28
-        versionName "1.0.27"
+        versionCode 30
+        versionName "30"
 
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
         manifestPlaceholders = [admobAppId: "ca-app-pub-8919976378865435~8641792715"]
@@ -44,6 +50,7 @@ android {
         }
     }
     compileOptions {
+        coreLibraryDesugaringEnabled true
         sourceCompatibility JavaVersion.VERSION_11
         targetCompatibility JavaVersion.VERSION_11
     }
@@ -64,6 +71,8 @@ ext {
 }
 
 dependencies {
+    coreLibraryDesugaring 'com.android.tools:desugar_jdk_libs:2.1.5'
+    implementation 'io.github.cosinekitty:astronomy:2.1.19'
     def composeBom = platform('androidx.compose:compose-bom:2024.02.00')
     implementation composeBom
     androidTestImplementation composeBom

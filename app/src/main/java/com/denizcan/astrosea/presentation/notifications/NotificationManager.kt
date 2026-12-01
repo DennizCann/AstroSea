@@ -95,7 +95,7 @@ class NotificationManager(private val context: Context) {
      */
     suspend fun getAllNotifications(userId: String): List<Notification> {
         return try {
-            Log.d(TAG, "Bildirimler yükleniyor... userId: $userId")
+            Log.d(TAG, "Bildirimler yükleniyor")
             val visibleWindowStart = System.currentTimeMillis() - daysToMillis(DISPLAY_WINDOW_DAYS)
             
             val snapshot = firestore.collection("users")
@@ -149,7 +149,7 @@ class NotificationManager(private val context: Context) {
         }
         
         try {
-            Log.d(TAG, "Bildirim okundu işaretleniyor... userId: $userId, notificationId: $notificationId")
+            Log.d(TAG, "Bildirim okundu işaretleniyor")
             
             firestore.collection("users")
                 .document(userId)

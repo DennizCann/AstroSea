@@ -27,6 +27,7 @@ import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.denizcan.astrosea.R
+import com.denizcan.astrosea.util.AppAnalytics
 import com.denizcan.astrosea.ads.AdConfig
 import com.denizcan.astrosea.ads.AdRightsManager
 import com.denizcan.astrosea.ads.RewardedAdManager
@@ -130,6 +131,7 @@ fun GeneralReadingDetailScreen(
     
     // Günlük açılım mı kontrolü
     val isDailyReading = readingType.trim() == "GÜNLÜK AÇILIM"
+    var spreadOpenedLogged by rememberSaveable(readingType) { mutableStateOf(false) }
     
     // Profil durumu (anlık kontrolden sonra güncellenir)
     val profileState = profileViewModel.profileState
@@ -137,6 +139,10 @@ fun GeneralReadingDetailScreen(
     // Sayfa yüklendiğinde state'i yükle - kart çekmek herkese açık,
     // yorum reklam/premium ile açılır
     LaunchedEffect(readingType) {
+        if (!spreadOpenedLogged) {
+            AppAnalytics.log(context, "spread_opened", "spread_id" to AppAnalytics.spreadId(readingType))
+            spreadOpenedLogged = true
+        }
         if (isDailyReading) {
             Log.d("GeneralReadingDetailScreen", "Günlük açılım için DailyTarotViewModel set ediliyor")
             viewModel.setDailyTarotViewModel(dailyTarotViewModel)
@@ -279,18 +285,21 @@ fun GeneralReadingDetailScreen(
                             }
                             
                             Spacer(modifier = Modifier.height(16.dp))
-                            
+
+                            val allCardsRevealed = viewModel.drawnCards.count { it.isRevealed } == readingInfo.cardCount
                             // Yeniden Çek ve Yorumunu Gör Butonları - Yan yana
                             val isDailyReading = readingType.trim() == "GÜNLÜK AÇILIM"
                             Row(
                                 modifier = Modifier.fillMaxWidth(),
-                                horizontalArrangement = Arrangement.spacedBy(16.dp)
+                                horizontalArrangement = Arrangement.spacedBy(16.dp),
+                                verticalAlignment = Alignment.CenterVertically
                             ) {
                                 // Yeniden Çek Butonu
                                 Button(
                                     onClick = { viewModel.resetAndDrawNew(readingType) },
                                     modifier = Modifier.weight(1f),
                                     enabled = !isDailyReading && !isOpeningReading && !viewModel.isGeneratingReading,
+                                    contentPadding = PaddingValues(horizontal = 10.dp, vertical = 8.dp),
                                     colors = ButtonDefaults.buttonColors(
                                         containerColor = if (isDailyReading) Color.Gray.copy(alpha = 0.3f) else Color.Black.copy(alpha = 0.6f)
                                     ),
@@ -298,6 +307,8 @@ fun GeneralReadingDetailScreen(
                                 ) {
                                     Text(
                                         text = if (isDailyReading) androidx.compose.ui.res.stringResource(R.string.btn_daily_once) else androidx.compose.ui.res.stringResource(R.string.btn_redraw),
+                                        modifier = Modifier.fillMaxWidth(),
+                                        textAlign = TextAlign.Center,
                                         color = if (isDailyReading) Color.Gray else Color.White,
                                         fontFamily = FontFamily(Font(R.font.cormorantgaramond_regular)),
                                         fontSize = 16.sp
@@ -312,7 +323,7 @@ fun GeneralReadingDetailScreen(
                                         scope.launch {
                                             try {
                                                 val userId = com.google.firebase.auth.FirebaseAuth.getInstance().currentUser?.uid
-                                                Log.d("GeneralReadingDetailScreen", "Yorumu Gör tıklandı - userId: $userId")
+                                                Log.d("GeneralReadingDetailScreen", "Yorumu Gör tıklandı")
                                                 
                                                 if (userId == null) {
                                                     Log.e("GeneralReadingDetailScreen", "userId null! Premium dialog gösteriliyor")
@@ -353,9 +364,10 @@ fun GeneralReadingDetailScreen(
                                         }
                                     },
                                     modifier = Modifier.weight(1f),
-                                    enabled = !isOpeningReading && !viewModel.isGeneratingReading && viewModel.drawnCards.count { it.isRevealed } == readingInfo.cardCount,
+                                    enabled = !isOpeningReading && !viewModel.isGeneratingReading && allCardsRevealed,
+                                    contentPadding = PaddingValues(horizontal = 10.dp, vertical = 8.dp),
                                     colors = ButtonDefaults.buttonColors(
-                                        containerColor = if (viewModel.drawnCards.filter { it.isRevealed }.size == readingInfo.cardCount) 
+                                        containerColor = if (allCardsRevealed) 
                                             Color.Black.copy(alpha = 0.6f) 
                                         else 
                                             Color.Gray.copy(alpha = 0.3f)
@@ -363,8 +375,16 @@ fun GeneralReadingDetailScreen(
                                     border = BorderStroke(1.dp, Color.White.copy(alpha = 0.5f))
                                 ) {
                                     Text(
-                                        text = androidx.compose.ui.res.stringResource(R.string.btn_see_interpretation),
-                                        color = if (viewModel.drawnCards.filter { it.isRevealed }.size == readingInfo.cardCount) Color.White else Color.Gray,
+                                        text = stringResource(
+                                            when {
+                                                allCardsRevealed -> R.string.btn_see_interpretation
+                                                readingInfo.cardCount == 1 -> R.string.btn_open_card
+                                                else -> R.string.btn_open_all_cards
+                                            }
+                                        ),
+                                        modifier = Modifier.fillMaxWidth(),
+                                        textAlign = TextAlign.Center,
+                                        color = if (allCardsRevealed) Color.White else Color.Gray,
                                         fontFamily = FontFamily(Font(R.font.cormorantgaramond_regular)),
                                         fontSize = 16.sp
                                     )
@@ -632,8 +652,26 @@ fun GeneralReadingInterpretationScreen(
         if (detailsExpanded) presentation.overview + presentation.details else presentation.overview
     }
     val readingListState = androidx.compose.foundation.lazy.rememberLazyListState()
+    var readingViewedLogged by rememberSaveable(readingType, displayInterpretation) { mutableStateOf(false) }
     val presentationScope = rememberCoroutineScope()
-    Box(modifier = Modifier.fillMaxSize()) {
+    val readyAt = viewModel.interpretationReadyAt
+    var now by remember { mutableStateOf(System.currentTimeMillis()) }
+    LaunchedEffect(readyAt) {
+        while (readyAt != null && System.currentTimeMillis() < readyAt) {
+            delay(400)
+            now = System.currentTimeMillis()
+        }
+        now = System.currentTimeMillis()
+    }
+    val showLoading = (readyAt != null && now < readyAt) || isWaitingForReading
+    val reportableReading = viewModel.generatedReading
+        ?.takeIf { !showLoading && viewModel.readingError == null && it.isNotBlank() }
+    val title = com.denizcan.astrosea.util.ReadingTexts.displayName(readingType)
+    var reportDialogOpen by rememberSaveable(readingType, reportableReading) { mutableStateOf(false) }
+    var reportSent by rememberSaveable(readingType, reportableReading) { mutableStateOf(false) }
+
+    BoxWithConstraints(modifier = Modifier.fillMaxSize()) {
+        val showReportFlag = reportableReading != null && readingReportFitsInTopBar(title, maxWidth)
         Image(
             painter = painterResource(id = R.drawable.acilimlararkaplan),
             contentDescription = null,
@@ -644,25 +682,22 @@ fun GeneralReadingInterpretationScreen(
         Scaffold(
             topBar = {
                 AstroTopBar(
-                    title = com.denizcan.astrosea.util.ReadingTexts.displayName(readingType),
-                    onBackClick = onNavigateBack
+                    title = title,
+                    onBackClick = onNavigateBack,
+                    actions = {
+                        if (showReportFlag) ReadingReportFlag { reportDialogOpen = true }
+                    }
                 )
             },
             containerColor = Color.Transparent
         ) { paddingValues ->
-            val readyAt = viewModel.interpretationReadyAt
-            var now by remember { mutableStateOf(System.currentTimeMillis()) }
-            LaunchedEffect(readyAt) {
-                while (readyAt != null && System.currentTimeMillis() < readyAt) {
-                    delay(400)
-                    now = System.currentTimeMillis()
-                }
-                now = System.currentTimeMillis()
-            }
-            val showLoading = (readyAt != null && now < readyAt) || isWaitingForReading
             val latestOnReadingViewed by rememberUpdatedState(onReadingViewed)
             LaunchedEffect(showLoading, viewModel.generatedReading, viewModel.readingError) {
                 if (!showLoading && viewModel.readingError == null && !viewModel.generatedReading.isNullOrBlank()) {
+                    if (!readingViewedLogged) {
+                        AppAnalytics.log(context, "reading_viewed", "spread_id" to AppAnalytics.spreadId(readingType))
+                        readingViewedLogged = true
+                    }
                     latestOnReadingViewed()
                 }
             }
@@ -785,6 +820,9 @@ fun GeneralReadingInterpretationScreen(
                                         modifier = Modifier
                                             .clickable(role = androidx.compose.ui.semantics.Role.Button) {
                                                 val collapsing = detailsExpanded
+                                                if (!collapsing) {
+                                                    AppAnalytics.log(context, "reading_details_opened", "spread_id" to AppAnalytics.spreadId(readingType))
+                                                }
                                                 detailsExpanded = !detailsExpanded
                                                 if (collapsing) presentationScope.launch {
                                                     // Cards and spacing occupy the first two items.
@@ -800,9 +838,26 @@ fun GeneralReadingInterpretationScreen(
                                 }
                             }
                         }
+                        if (reportableReading != null && !showReportFlag) {
+                            // A long title keeps its full space. The fallback follows all existing content.
+                            item(key = "report-reading") {
+                                TextButton(onClick = { reportDialogOpen = true }) {
+                                    Text(stringResource(R.string.reading_report), color = Color(0xFFD4AF37))
+                                }
+                            }
+                        }
                     }
                 }
             }
+        }
+
+        if (reportableReading != null && reportDialogOpen) {
+            ReadingReportDialog(
+                reported = reportSent,
+                onReport = { reason, detail -> viewModel.reportReading(reportableReading, reason, detail) },
+                onReported = { reportSent = true },
+                onDismiss = { reportDialogOpen = false }
+            )
         }
     }
 }

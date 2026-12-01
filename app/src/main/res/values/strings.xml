@@ -62,6 +62,8 @@
     <string name="btn_redraw">Redraw</string>
     <string name="btn_daily_once">Once a day</string>
     <string name="btn_see_interpretation">See Interpretation</string>
+    <string name="btn_open_card">Open the Card</string>
+    <string name="btn_open_all_cards">Open All Cards</string>
     <string name="interpretation_loading">Preparing your interpretation…</string>
     <string name="preparing_title">✨ Your reading is being prepared…</string>
     <string name="preparing_desc">The energy of your cards is being read. Your interpretation will appear here when it is ready.</string>
@@ -93,6 +95,7 @@
     <string name="field_birth_time">Birth Time</string>
     <string name="field_country">Country</string>
     <string name="field_city">City</string>
+    <string name="profile_birth_place_required">Enter both your country and city of birth.</string>
     <string name="btn_save">Save Changes</string>
     <string name="profile_saving">Saving…</string>
     <string name="profile_saved">Your profile has been saved.</string>

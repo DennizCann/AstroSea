@@ -138,6 +138,14 @@ class GoogleAuthUiClient(
                     "last_login" to FieldValue.serverTimestamp()
                 )
                 
+                // Acknowledgment was shown before opening the Google account picker.
+                if (com.denizcan.astrosea.util.PrivacyPreferences.noticeRead(context)) {
+                    updateData["kvkk_accepted"] = true
+                    updateData["kvkk_accepted_at"] = FieldValue.serverTimestamp()
+                    updateData["privacy_notice_version"] = com.denizcan.astrosea.util.PrivacyPreferences.NOTICE_VERSION
+                    kvkkAlreadyAccepted = true
+                }
+
                 if (isFirstTimeUser) {
                     // İlk kez giriş yapıyorsa login_count'u 1 yap ve standart üye olarak başlat
                     updateData["login_count"] = 1L
@@ -148,7 +156,7 @@ class GoogleAuthUiClient(
                     updateData["birthTime"] = ""
                     updateData["country"] = ""
                     updateData["city"] = ""
-                    updateData["kvkk_accepted"] = false  // KVKK henüz kabul edilmedi
+                    updateData.putIfAbsent("kvkk_accepted", false)
                     android.util.Log.d("GoogleAuth", "First time user, setting login_count to 1, isPremium to false")
                 } else {
                     // Daha önce giriş yapmışsa login_count'u artır, isPREMIUM'A DOKUNMA!
@@ -214,10 +222,11 @@ class GoogleAuthUiClient(
             userRef.update(
                 mapOf(
                     "kvkk_accepted" to true,
-                    "kvkk_accepted_at" to FieldValue.serverTimestamp()
+                    "kvkk_accepted_at" to FieldValue.serverTimestamp(),
+                    "privacy_notice_version" to com.denizcan.astrosea.util.PrivacyPreferences.NOTICE_VERSION
                 )
             ).await()
-            android.util.Log.d("GoogleAuth", "KVKK consent saved for user: $userId")
+            android.util.Log.d("GoogleAuth", "Privacy notice acknowledgment saved")
         } catch (e: Exception) {
             android.util.Log.e("GoogleAuth", "Error saving KVKK consent", e)
         }

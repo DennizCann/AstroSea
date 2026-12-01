@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="privacy_choices_title">Privacy choices</string>
+    <string name="privacy_analytics_title">Usage analytics (optional)</string>
+    <string name="privacy_analytics_description">Allow Google Analytics for Firebase to measure screens, readings and purchase flow events using an app instance identifier and device information. Names, emails, birth details and reading text are not added to these events.</string>
+    <string name="privacy_promotions_title">Premium offers (optional)</string>
+    <string name="privacy_promotions_description">Receive Premium promotion notifications on this device for this account. This is separate from daily reading reminders and Android notification permission.</string>
+    <string name="privacy_choices_saved">Off by default. Changes apply immediately and can be reversed here. Declining does not prevent using the app. Ad privacy choices are managed separately.</string>
+    <string name="privacy_notice_read">I have read the privacy notice</string>
+    <string name="privacy_registration_failed">Could not finish registration. Check your connection. If the account was created, use Sign in or reset your password.</string>
+    <string name="privacy_remember_email">Remember my email</string>
+</resources>

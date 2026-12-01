@@ -1,4 +1,16 @@
 <resources>
     <string name="reading_show_details">Read more</string>
     <string name="reading_hide_details">Show less</string>
+    <string name="reading_report">Report this reading</string>
+    <string name="reading_report_description">This reading and your selected reason will be sent for review.</string>
+    <string name="reading_report_offensive">Offensive or inappropriate</string>
+    <string name="reading_report_harmful">Harmful content</string>
+    <string name="reading_report_other">Other</string>
+    <string name="reading_report_detail">Briefly describe the issue</string>
+    <string name="reading_report_send">Send</string>
+    <string name="reading_report_sending">Sending…</string>
+    <string name="reading_report_cancel">Cancel</string>
+    <string name="reading_report_sent">Report sent</string>
+    <string name="reading_report_failed">We couldn’t send the report. Try again.</string>
+    <string name="reading_report_limit">You reached the daily report limit.</string>
 </resources>

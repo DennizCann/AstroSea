@@ -1,5 +1,7 @@
 package com.denizcan.astrosea.presentation.profile
 
+import com.denizcan.astrosea.presentation.more.SavedZodiac
+
 data class ProfileData(
     val name: String = "",
     val surname: String = "",
@@ -17,7 +19,8 @@ data class ProfileData(
     val card_1_revealed: Boolean? = null,
     val card_2_id: String? = null,
     val card_2_revealed: Boolean? = null,
-    val last_draw_date: String? = null
+    val last_draw_date: String? = null,
+    val zodiac: SavedZodiac? = null
 ) {
     // Firestore için boş constructor gerekli
     constructor() : this("", "", "", "", "", "", false, null, null, null, null, null, null, null, null, null, null)

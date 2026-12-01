@@ -20,7 +20,7 @@
     <string name="auth_error_invalid_email">Geçerli bir e-posta adresi giriniz</string>
     <string name="auth_error_password_short">Şifre en az 6 karakter olmalıdır</string>
     <string name="auth_error_passwords_mismatch">Şifreler eşleşmiyor</string>
-    <string name="auth_error_kvkk_required">KVKK Aydınlatma Metni\'ni kabul etmelisiniz</string>
+    <string name="auth_error_kvkk_required">Lütfen KVKK Aydınlatma Metni\'ni okuyun</string>
     <string name="auth_error_verify_email_first">Lütfen önce email adresinizi doğrulayın</string>
     <string name="auth_error_wrong_password">Şifre hatalı</string>
     <string name="auth_error_user_not_found">Bu e-posta adresi kayıtlı değil</string>

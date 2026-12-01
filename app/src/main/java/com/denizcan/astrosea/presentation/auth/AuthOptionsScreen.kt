@@ -44,6 +44,13 @@ fun AuthOptionsScreen(
     val horizontalPadding = responsiveSize(compact = 20.dp, medium = 28.dp, expanded = 32.dp)
     val buttonSpacing = responsiveSize(compact = 12.dp, medium = 16.dp, expanded = 16.dp)
     val isShort = isShortScreen()
+    var showPrivacyNotice by remember { mutableStateOf(false) }
+    if (showPrivacyNotice) {
+        com.denizcan.astrosea.presentation.components.KvkkDialog(
+            onDismiss = { showPrivacyNotice = false },
+            showAcceptButton = false
+        )
+    }
     
     Box(modifier = Modifier.fillMaxSize()) {
         // Arka plan görseli
@@ -160,6 +167,10 @@ fun AuthOptionsScreen(
                         color = Color.White.copy(alpha = 0.5f),
                         thickness = 1.dp
                     )
+                }
+
+                TextButton(onClick = { showPrivacyNotice = true }) {
+                    Text(com.denizcan.astrosea.util.KvkkTexts.getShortTitle(), color = Color.White)
                 }
 
                 // Sosyal medya butonları

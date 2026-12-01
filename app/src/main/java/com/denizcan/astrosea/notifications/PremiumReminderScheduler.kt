@@ -42,6 +42,7 @@ object PremiumReminderScheduler {
      * İlk kez kullanıcı için anında bildirim zamanlar (30 dakika sonra)
      */
     fun scheduleInstantReminder(context: Context) {
+        if (!com.denizcan.astrosea.util.PrivacyPreferences.promotionsEnabled(context)) return
         val alarmManager = context.getSystemService(Context.ALARM_SERVICE) as AlarmManager
         
         val intent = Intent(context, PremiumReminderReceiver::class.java).apply {
@@ -67,6 +68,7 @@ object PremiumReminderScheduler {
      * 24 saat sonra bildirim zamanlar
      */
     fun schedule24HourReminder(context: Context) {
+        if (!com.denizcan.astrosea.util.PrivacyPreferences.promotionsEnabled(context)) return
         val alarmManager = context.getSystemService(Context.ALARM_SERVICE) as AlarmManager
         
         val intent = Intent(context, PremiumReminderReceiver::class.java).apply {
@@ -92,6 +94,7 @@ object PremiumReminderScheduler {
      * 5 gün sonra bildirim zamanlar
      */
     fun schedule5DayReminder(context: Context) {
+        if (!com.denizcan.astrosea.util.PrivacyPreferences.promotionsEnabled(context)) return
         val alarmManager = context.getSystemService(Context.ALARM_SERVICE) as AlarmManager
         
         val intent = Intent(context, PremiumReminderReceiver::class.java).apply {
@@ -117,6 +120,7 @@ object PremiumReminderScheduler {
      * Haftalık bildirim zamanlar
      */
     fun scheduleWeeklyReminder(context: Context) {
+        if (!com.denizcan.astrosea.util.PrivacyPreferences.promotionsEnabled(context)) return
         val alarmManager = context.getSystemService(Context.ALARM_SERVICE) as AlarmManager
         
         val intent = Intent(context, PremiumReminderReceiver::class.java).apply {
@@ -147,6 +151,7 @@ object PremiumReminderScheduler {
         listOf(
             INSTANT_REMINDER_REQUEST_CODE to "com.denizcan.astrosea.PREMIUM_INSTANT_REMINDER",
             DAILY_REMINDER_REQUEST_CODE to "com.denizcan.astrosea.PREMIUM_24H_REMINDER",
+            DAILY_REMINDER_REQUEST_CODE to "com.denizcan.astrosea.PREMIUM_5DAY_REMINDER",
             WEEKLY_REMINDER_REQUEST_CODE to "com.denizcan.astrosea.PREMIUM_WEEKLY_REMINDER"
         ).forEach { (requestCode, action) ->
             val intent = Intent(context, PremiumReminderReceiver::class.java).apply {
@@ -162,6 +167,8 @@ object PremiumReminderScheduler {
         }
         
         clearReminderState(context)
+        (context.getSystemService(Context.NOTIFICATION_SERVICE) as android.app.NotificationManager)
+            .cancel(3001)
         Log.d(TAG, "Tüm premium hatırlatmaları iptal edildi")
     }
     

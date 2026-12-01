@@ -200,6 +200,7 @@ fun HomeScreen(
             topBar = {
                 TopAppBar(
                     title = { },
+                    expandedHeight = 48.dp,
                     actions = {
                         Row(
                             modifier = Modifier.fillMaxWidth(),
@@ -212,6 +213,7 @@ fun HomeScreen(
                                 Icon(
                                     imageVector = Icons.Default.Person,
                                     contentDescription = androidx.compose.ui.res.stringResource(R.string.cd_profile),
+                                    modifier = Modifier.size(24.dp),
                                     tint = Color.White
                                 )
                             }
@@ -220,7 +222,7 @@ fun HomeScreen(
                                 contentAlignment = Alignment.Center
                             ) {
                                 Box(
-                                    modifier = Modifier.size(40.dp),
+                                    modifier = Modifier.size(48.dp),
                                     contentAlignment = Alignment.Center
                                 ) {
                                     IconButton(
@@ -230,6 +232,7 @@ fun HomeScreen(
                                         Icon(
                                             imageVector = Icons.Default.Notifications,
                                             contentDescription = androidx.compose.ui.res.stringResource(R.string.cd_notifications),
+                                            modifier = Modifier.size(24.dp),
                                             tint = if (unreadNotificationCount > 0) {
                                                 Color(0xFFFFD60A)
                                             } else {
@@ -243,7 +246,7 @@ fun HomeScreen(
                                             modifier = Modifier
                                                 .size(11.dp)
                                                 .align(Alignment.TopEnd)
-                                                .offset(x = 4.dp, y = 4.dp)
+                                                .offset(y = 8.dp)
                                                 .clip(CircleShape)
                                                 .background(Color(0xFF0A0E27))
                                                 .padding(1.5.dp)
@@ -260,6 +263,7 @@ fun HomeScreen(
                                 Icon(
                                     imageVector = Icons.Default.ExitToApp,
                                     contentDescription = androidx.compose.ui.res.stringResource(R.string.cd_logout),
+                                    modifier = Modifier.size(24.dp),
                                     tint = Color.White
                                 )
                             }
@@ -267,8 +271,7 @@ fun HomeScreen(
                     },
                     colors = TopAppBarDefaults.topAppBarColors(
                         containerColor = Color.Transparent
-                    ),
-                    modifier = Modifier.height(64.dp)
+                    )
                 )
             },
             containerColor = Color.Transparent
@@ -349,7 +352,7 @@ fun HomeScreen(
                 Card(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .padding(horizontal = 48.dp)
+                        .padding(horizontal = 16.dp)
                         .clickable { 
                             // Kartlar zaten doğru state'te, tekrar yüklemeye gerek yok
                             onNavigateToDailyReadingInfo() 
@@ -363,7 +366,7 @@ fun HomeScreen(
                         modifier = Modifier
                             .fillMaxWidth()
                             .padding(vertical = 4.dp),
-                        horizontalArrangement = Arrangement.SpaceEvenly,
+                        horizontalArrangement = Arrangement.SpaceBetween,
                         verticalAlignment = Alignment.CenterVertically
                     ) {
                         Image(
@@ -374,6 +377,7 @@ fun HomeScreen(
 
                         Text(
                             androidx.compose.ui.res.stringResource(R.string.home_daily_reading),
+                            modifier = Modifier.weight(1f),
                             style = MaterialTheme.typography.titleMedium.copy(
                                 fontFamily = FontFamily(Font(R.font.cormorantgaramond_bold)),
                                 fontSize = 24.sp

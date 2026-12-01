@@ -19,6 +19,7 @@ import kotlinx.coroutines.launch
 import com.google.firebase.auth.FirebaseAuth
 import com.google.firebase.firestore.FirebaseFirestore
 import com.google.firebase.firestore.SetOptions
+import com.google.firebase.functions.FirebaseFunctions
 import kotlinx.coroutines.tasks.await
 import java.text.SimpleDateFormat
 import java.util.*
@@ -101,7 +102,7 @@ class GeneralReadingViewModel(context: Context) : ViewModel() {
         // Kullanıcı değiştiğinde verileri temizle
         authListener = FirebaseAuth.AuthStateListener { firebaseAuth ->
             val currentUser = firebaseAuth.currentUser
-            Log.d("GeneralReadingViewModel", "User changed: ${currentUser?.uid}")
+            Log.d("GeneralReadingViewModel", "Signed-in account changed")
             
             // Kullanıcı değiştiğinde state'i temizle
             if (currentUser != null) {
@@ -667,6 +668,20 @@ class GeneralReadingViewModel(context: Context) : ViewModel() {
         return "reading_" + readingType.trim().replace(" ", "_").replace("–", "_").replace("-", "_")
     }
     
+    internal suspend fun reportReading(reading: String, reason: ReadingReportReason, detail: String?) {
+        check(userId != null && generatedReading == reading && readingError == null)
+        val payload = buildMap {
+            put("reading", reading)
+            put("reason", reason.wireValue)
+            if (detail != null) put("detail", detail)
+        }
+        val result = FirebaseFunctions.getInstance("europe-west1")
+            .getHttpsCallable("reportTarotReading")
+            .call(payload)
+            .await()
+        check((result.getData() as? Map<*, *>)?.get("reported") == true)
+    }
+
     // Run before the ad/quota gate, not only after an ad has already been watched.
     suspend fun restoreSavedReading(readingType: String): Boolean {
         val requestedUid = userId ?: return false

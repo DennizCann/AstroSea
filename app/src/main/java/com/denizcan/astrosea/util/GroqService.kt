@@ -16,6 +16,8 @@ class GroqService(private val context: Context) {
         drawnCards: List<TarotCard>,
         readingFormat: ReadingFormat
     ): String? {
+        var requestStarted = false
+        val spread = AppAnalytics.spreadId(readingType)
         return try {
             val request = tarotReadingRequest(
                 readingFormat.id,
@@ -23,11 +25,17 @@ class GroqService(private val context: Context) {
                 drawnCards.map { it.id },
                 readingFormat.cardCount
             )
+            AppAnalytics.log(context, "reading_requested", "spread_id" to spread)
+            requestStarted = true
             val result = functions.getHttpsCallable("generateTarotReading").call(request).await()
-            ((result.getData() as? Map<*, *>)?.get("reading") as? String)?.takeIf { it.isNotBlank() }
+            val reading = ((result.getData() as? Map<*, *>)?.get("reading") as? String)?.takeIf { it.isNotBlank() }
+            AppAnalytics.log(context, if (reading == null) "reading_failed" else "reading_succeeded", "spread_id" to spread)
+            reading
         } catch (e: CancellationException) {
+            if (requestStarted) AppAnalytics.log(context, "reading_cancelled", "spread_id" to spread)
             throw e
         } catch (e: Exception) {
+            if (requestStarted) AppAnalytics.log(context, "reading_failed", "spread_id" to spread)
             Log.e("GroqService", "Tarot yorum isteği başarısız", e)
             null
         }

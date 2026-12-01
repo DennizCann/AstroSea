@@ -6,7 +6,7 @@
 
     <!-- Home -->
     <string name="home_welcome">Hoş Geldin, </string>
-    <string name="home_daily_reading">Günlük Açılıma Dokun</string>
+    <string name="home_daily_reading">Günlük Açılım İçin Dokun</string>
     <string name="home_all_meanings">Tüm Anlamlar</string>
     <string name="home_relationship_readings">İlişki Açılımları</string>
     <string name="home_general_readings">Genel Açılımlar</string>
@@ -62,6 +62,8 @@
     <string name="btn_redraw">Yeniden Çek</string>
     <string name="btn_daily_once">Günde bir kez</string>
     <string name="btn_see_interpretation">Yorumunu Gör</string>
+    <string name="btn_open_card">Kartı Aç</string>
+    <string name="btn_open_all_cards">Tüm Kartları Aç</string>
     <string name="interpretation_loading">Yorumunuz hazırlanıyor…</string>
     <string name="preparing_title">✨ Falınız hazırlanıyor…</string>
     <string name="preparing_desc">Kartlarınızın enerjisi okunuyor. Yorumunuz hazır olduğunda burada görünecek.</string>
@@ -93,6 +95,7 @@
     <string name="field_birth_time">Doğum Saati</string>
     <string name="field_country">Ülke</string>
     <string name="field_city">Şehir</string>
+    <string name="profile_birth_place_required">Doğduğun ülkeyi ve şehri gir.</string>
     <string name="btn_save">Değişiklikleri Kaydet</string>
     <string name="profile_saving">Kaydediliyor…</string>
     <string name="profile_saved">Profiliniz kaydedildi.</string>

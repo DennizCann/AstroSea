@@ -14,9 +14,6 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.*
 import androidx.compose.material3.*
-import androidx.compose.material3.ExposedDropdownMenuBox
-import androidx.compose.material3.ExposedDropdownMenuDefaults
-import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -26,11 +23,14 @@ import androidx.compose.ui.layout.ContentScale
 import com.denizcan.astrosea.util.rememberResourcePainter as painterResource
 import androidx.compose.ui.text.font.Font
 import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.denizcan.astrosea.R
 import com.denizcan.astrosea.presentation.components.AstroTopBar
+import com.denizcan.astrosea.presentation.components.BirthPlaceField
+import com.denizcan.astrosea.presentation.components.BirthPlaces
 import java.text.SimpleDateFormat
 import android.app.TimePickerDialog
 import android.widget.Toast
@@ -115,6 +115,10 @@ fun ProfileScreen(
             current.country != initialProfileData.country ||
             current.city != initialProfileData.city
     }
+    val birthPlaceChanged = state.profileData.country != initialProfileData.country ||
+        state.profileData.city != initialProfileData.city
+    val birthPlaceIncomplete = birthPlaceChanged &&
+        (state.profileData.country.isBlank() || state.profileData.city.isBlank())
     val hasLanguageChange = selectedLanguage != initialLanguage
     val hasNotificationChange = selectedDailyNotificationsEnabled != initialDailyNotificationsEnabled
     val hasChanges = hasProfileChanges || hasLanguageChange || hasNotificationChange
@@ -156,21 +160,6 @@ fun ProfileScreen(
         }
     }
 
-    // Ülke ve şehir için dropdown state
-    val countryList = listOf("Türkiye", "Almanya")
-    val turkeyCities = listOf(
-        "Adana", "Adıyaman", "Afyonkarahisar", "Ağrı", "Amasya", "Ankara", "Antalya", "Artvin", "Aydın", "Balıkesir", "Bilecik", "Bingöl", "Bitlis", "Bolu", "Burdur", "Bursa", "Çanakkale", "Çankırı", "Çorum", "Denizli", "Diyarbakır", "Edirne", "Elazığ", "Erzincan", "Erzurum", "Eskişehir", "Gaziantep", "Giresun", "Gümüşhane", "Hakkari", "Hatay", "Isparta", "Mersin", "İstanbul", "İzmir", "Kars", "Kastamonu", "Kayseri", "Kırklareli", "Kırşehir", "Kocaeli", "Konya", "Kütahya", "Malatya", "Manisa", "Kahramanmaraş", "Mardin", "Muğla", "Muş", "Nevşehir", "Niğde", "Ordu", "Rize", "Sakarya", "Samsun", "Siirt", "Sinop", "Sivas", "Tekirdağ", "Tokat", "Trabzon", "Tunceli", "Şanlıurfa", "Uşak", "Van", "Yozgat", "Zonguldak", "Aksaray", "Bayburt", "Karaman", "Kırıkkale", "Batman", "Şırnak", "Bartın", "Ardahan", "Iğdır", "Yalova", "Karabük", "Kilis", "Osmaniye", "Düzce"
-    )
-    val germanyCities = listOf(
-        "Berlin", "Hamburg", "Münih", "Köln", "Frankfurt", "Stuttgart", "Düsseldorf", "Dortmund", "Essen", "Leipzig", "Bremen", "Dresden", "Hannover", "Nürnberg", "Duisburg", "Bochum", "Wuppertal", "Bielefeld", "Bonn", "Münster", "Karlsruhe", "Mannheim", "Augsburg", "Wiesbaden", "Gelsenkirchen", "Mönchengladbach", "Braunschweig", "Chemnitz", "Kiel", "Aachen", "Halle", "Magdeburg", "Freiburg", "Krefeld", "Lübeck", "Oberhausen", "Erfurt", "Mainz", "Rostock", "Kassel", "Hagen", "Hamm", "Saarbrücken", "Mülheim", "Potsdam", "Ludwigshafen", "Oldenburg", "Leverkusen", "Osnabrück", "Solingen", "Heidelberg", "Herne", "Neuss", "Darmstadt", "Paderborn", "Regensburg", "Ingolstadt", "Würzburg", "Wolfsburg", "Offenbach", "Ulm", "Heilbronn", "Pforzheim", "Göttingen", "Bottrop", "Trier", "Recklinghausen", "Reutlingen", "Bremerhaven", "Koblenz", "Bergisch Gladbach", "Jena", "Remscheid", "Erlangen", "Moers", "Siegen", "Hildesheim", "Salzgitter"
-    )
-    val cityList = when (state.profileData.country) {
-        "Almanya" -> germanyCities
-        else -> turkeyCities
-    }
-    var countryExpanded by remember { mutableStateOf(false) }
-    var cityExpanded by remember { mutableStateOf(false) }
-
     Box(modifier = Modifier.fillMaxSize()) {
         // Arka plan görseli
         Image(
@@ -207,7 +196,8 @@ fun ProfileScreen(
                     .fillMaxSize()
                     .padding(paddingValues)
                     .padding(horizontal = horizontalPad)
-                    .verticalScroll(scrollState),  // Scroll eklendi
+                    .imePadding()
+                    .verticalScroll(scrollState),
                 horizontalAlignment = Alignment.CenterHorizontally,
                 verticalArrangement = Arrangement.Top
             ) {
@@ -254,102 +244,32 @@ fun ProfileScreen(
                             enabled = true,
                             onClick = { showTimePicker = true }
                         )
-                        // Ülke Dropdown
-                        ExposedDropdownMenuBox(
-                            expanded = countryExpanded,
-                            onExpandedChange = { countryExpanded = !countryExpanded }
-                        ) {
-                            OutlinedTextField(
-                                value = state.profileData.country,
-                                onValueChange = {},
-                                readOnly = true,
-                                label = {
-                                    Row(verticalAlignment = Alignment.CenterVertically) {
-                                        Icon(Icons.Default.Place, contentDescription = null, tint = Color.White, modifier = Modifier.size(18.dp))
-                                        Spacer(modifier = Modifier.width(6.dp))
-                                        Text(stringResource(R.string.field_country), color = Color.White)
-                                    }
-                                },
-                                trailingIcon = { ExposedDropdownMenuDefaults.TrailingIcon(expanded = countryExpanded) },
-                                modifier = Modifier
-                                    .menuAnchor()
-                                    .fillMaxWidth(),
-                                enabled = true,
-                                colors = OutlinedTextFieldDefaults.colors(
-                                    unfocusedBorderColor = Color.White.copy(alpha = 0.5f),
-                                    focusedBorderColor = Color.White,
-                                    unfocusedTextColor = Color.White,
-                                    focusedTextColor = Color.White,
-                                    disabledTextColor = Color.White,
-                                    disabledBorderColor = Color.White.copy(alpha = 0.3f)
-                                ),
-                                textStyle = MaterialTheme.typography.bodyMedium.copy(
-                                    fontFamily = FontFamily(Font(R.font.cormorantgaramond_regular))
-                                )
-                            )
-                            ExposedDropdownMenu(
-                                expanded = countryExpanded,
-                                onDismissRequest = { countryExpanded = false }
-                            ) {
-                                countryList.forEach { country ->
-                                    DropdownMenuItem(
-                                        text = { Text(country) },
-                                        onClick = {
-                                            viewModel.onCountryChange(country)
-                                            countryExpanded = false
-                                        }
-                                    )
-                                }
-                            }
-                        }
-                        // Şehir Dropdown
-                        ExposedDropdownMenuBox(
-                            expanded = cityExpanded,
-                            onExpandedChange = { cityExpanded = !cityExpanded }
-                        ) {
-                            OutlinedTextField(
-                                value = state.profileData.city,
-                                onValueChange = {},
-                                readOnly = true,
-                                label = {
-                                    Row(verticalAlignment = Alignment.CenterVertically) {
-                                        Icon(Icons.Default.Place, contentDescription = null, tint = Color.White, modifier = Modifier.size(18.dp))
-                                        Spacer(modifier = Modifier.width(6.dp))
-                                        Text(stringResource(R.string.field_city), color = Color.White)
-                                    }
-                                },
-                                trailingIcon = { ExposedDropdownMenuDefaults.TrailingIcon(expanded = cityExpanded) },
-                                modifier = Modifier
-                                    .menuAnchor()
-                                    .fillMaxWidth(),
-                                enabled = true,
-                                colors = OutlinedTextFieldDefaults.colors(
-                                    unfocusedBorderColor = Color.White.copy(alpha = 0.5f),
-                                    focusedBorderColor = Color.White,
-                                    unfocusedTextColor = Color.White,
-                                    focusedTextColor = Color.White,
-                                    disabledTextColor = Color.White,
-                                    disabledBorderColor = Color.White.copy(alpha = 0.3f)
-                                ),
-                                textStyle = MaterialTheme.typography.bodyMedium.copy(
-                                    fontFamily = FontFamily(Font(R.font.cormorantgaramond_regular))
-                                )
-                            )
-                            ExposedDropdownMenu(
-                                expanded = cityExpanded,
-                                onDismissRequest = { cityExpanded = false }
-                            ) {
-                                cityList.forEach { city ->
-                                    DropdownMenuItem(
-                                        text = { Text(city) },
-                                        onClick = {
-                                            viewModel.onCityChange(city)
-                                            cityExpanded = false
-                                        }
-                                    )
-                                }
-                            }
-                        }
+                        val placeTextStyle = MaterialTheme.typography.bodyMedium.copy(
+                            fontFamily = FontFamily(Font(R.font.cormorantgaramond_regular))
+                        )
+                        val placeColors = OutlinedTextFieldDefaults.colors(
+                            unfocusedBorderColor = Color.White.copy(alpha = 0.5f),
+                            focusedBorderColor = Color.White,
+                            unfocusedTextColor = Color.White,
+                            focusedTextColor = Color.White
+                        )
+                        BirthPlaceField(
+                            value = state.profileData.country,
+                            onValueChange = viewModel::onCountryChange,
+                            suggestions = BirthPlaces.countries,
+                            textStyle = placeTextStyle,
+                            colors = placeColors,
+                            imeAction = ImeAction.Next,
+                            label = { BirthPlaceLabel(stringResource(R.string.field_country)) }
+                        )
+                        BirthPlaceField(
+                            value = state.profileData.city,
+                            onValueChange = viewModel::onCityChange,
+                            suggestions = BirthPlaces.citiesFor(state.profileData.country),
+                            textStyle = placeTextStyle,
+                            colors = placeColors,
+                            label = { BirthPlaceLabel(stringResource(R.string.field_city)) }
+                        )
                     }
                 }
                 // Dil Seçimi
@@ -371,7 +291,13 @@ fun ProfileScreen(
                 // Kaydetme işlemi, üyelik durumundan önce profil ayarlarının yanında kalır.
                 Spacer(modifier = Modifier.height(16.dp))
                 Button(
-                    onClick = { showSaveConfirmationDialog = true },
+                    onClick = {
+                        if (birthPlaceIncomplete) {
+                            Toast.makeText(context, R.string.profile_birth_place_required, Toast.LENGTH_SHORT).show()
+                        } else {
+                            showSaveConfirmationDialog = true
+                        }
+                    },
                     enabled = hasChanges && !state.isLoading,
                     modifier = Modifier
                         .fillMaxWidth()
@@ -455,6 +381,9 @@ fun ProfileScreen(
                         )
                     }
                 }
+
+                Spacer(modifier = Modifier.height(12.dp))
+                com.denizcan.astrosea.presentation.components.PrivacyChoices()
 
                 if (AdConsentManager.privacyOptionsRequired) {
                     TextButton(
@@ -699,12 +628,14 @@ fun ProfileScreen(
                             showFinalAccountDeletionDialog = false
                             isDeletingAccount = true
                             coroutineScope.launch {
+                                val deletedUid = FirebaseAuth.getInstance().currentUser?.uid
                                 try {
                                     FirebaseFunctions
                                         .getInstance("europe-west1")
                                         .getHttpsCallable("deleteAccount")
                                         .call()
                                         .await()
+                                    com.denizcan.astrosea.util.PrivacyPreferences.clearAfterAccountDeletion(context, deletedUid)
                                     FirebaseAuth.getInstance().signOut()
                                     Toast.makeText(
                                         context,
@@ -885,6 +816,15 @@ private fun LanguageOptionChip(
             ),
             modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp)
         )
+    }
+}
+
+@Composable
+private fun BirthPlaceLabel(label: String) {
+    Row(verticalAlignment = Alignment.CenterVertically) {
+        Icon(Icons.Default.Place, contentDescription = null, tint = Color.White, modifier = Modifier.size(18.dp))
+        Spacer(modifier = Modifier.width(6.dp))
+        Text(label, color = Color.White)
     }
 }
 

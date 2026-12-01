@@ -19,6 +19,7 @@ class AstroSeaApplication : Application() {
     override fun onCreate() {
         super.onCreate()
         com.denizcan.astrosea.util.LanguageManager.init(this)
+        com.denizcan.astrosea.util.PrivacyPreferences.initialize(this)
 
         // AdMob, Activity içindeki UMP izin kontrolünden sonra başlatılır.
 

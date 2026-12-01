@@ -16,7 +16,7 @@
     <string name="please_wait">Lütfen bekleyin</string>
 
     <!-- KVKK dialog extras -->
-    <string name="kvkk_scroll_hint">Kabul etmek için metni sonuna kadar okuyun</string>
+    <string name="kvkk_scroll_hint">Metni sonuna kadar okuyun</string>
 
     <!-- Date picker -->
     <string name="date_picker_title">Doğum Tarihi Seçin</string>

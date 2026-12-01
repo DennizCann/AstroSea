@@ -20,7 +20,7 @@
     <string name="auth_error_invalid_email">Please enter a valid email address</string>
     <string name="auth_error_password_short">Password must be at least 6 characters</string>
     <string name="auth_error_passwords_mismatch">Passwords do not match</string>
-    <string name="auth_error_kvkk_required">You must accept the Privacy Policy</string>
+    <string name="auth_error_kvkk_required">Please read the privacy notice</string>
     <string name="auth_error_verify_email_first">Please verify your email address first</string>
     <string name="auth_error_wrong_password">Incorrect password</string>
     <string name="auth_error_user_not_found">This email address is not registered</string>

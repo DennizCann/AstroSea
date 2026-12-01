@@ -18,6 +18,7 @@ import com.adapty.models.AdaptyPurchaseResult
 import com.adapty.utils.AdaptyResult
 import com.denizcan.astrosea.BuildConfig
 import com.denizcan.astrosea.R
+import com.denizcan.astrosea.util.AppAnalytics
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -206,19 +207,37 @@ class BillingManager(private val context: Context) {
         }
     }
 
-    fun launchPurchaseFlow(activity: Activity, productId: String) {
+    fun launchPurchaseFlow(activity: Activity, productId: String, entrySource: String = "other") {
         val product = adaptyProducts.find { it.vendorProductId == productId }
         if (product == null) {
             _billingState.value = BillingState.Error(localizedContext.getString(R.string.prem_product_not_found, productId))
             return
         }
+        val plan = when (productId) {
+            BillingConfig.PRODUCT_WEEKLY -> "weekly"
+            BillingConfig.PRODUCT_MONTHLY -> "monthly"
+            BillingConfig.PRODUCT_YEARLY -> "yearly"
+            else -> "other"
+        }
+        val source = entrySource.takeIf { it in setOf("home", "profile", "more", "reading", "introduction", "automatic_home") } ?: "other"
+        fun logResult(result: String) = AppAnalytics.log(context, "premium_checkout_result",
+            "plan" to plan, "entry_source" to source, "result" to result)
         scope.launch {
             try {
                 val result = MembershipRepository.withBillingIdentity {
+                    AppAnalytics.log(context, "premium_checkout_started", "plan" to plan, "entry_source" to source)
                     suspendCoroutine<AdaptyResult<AdaptyPurchaseResult>> { continuation ->
                         Adapty.makePurchase(activity, product, null) { continuation.resume(it) }
                     }
                 }
+                logResult(when (result) {
+                    is AdaptyResult.Success -> when (result.value) {
+                        is AdaptyPurchaseResult.Success -> "success"
+                        is AdaptyPurchaseResult.UserCanceled -> "cancelled"
+                        is AdaptyPurchaseResult.Pending -> "pending"
+                    }
+                    is AdaptyResult.Error -> "failed"
+                })
                 _billingState.value = when (result) {
                     is AdaptyResult.Success -> when (result.value) {
                         is AdaptyPurchaseResult.Success -> BillingState.PurchaseSuccess(productId)
@@ -228,6 +247,7 @@ class BillingManager(private val context: Context) {
                     is AdaptyResult.Error -> BillingState.Error(localizedContext.getString(R.string.prem_restore_failed))
                 }
             } catch (error: Exception) {
+                logResult("failed")
                 _billingState.value = BillingState.Error(localizedContext.getString(R.string.membership_unavailable))
             }
         }

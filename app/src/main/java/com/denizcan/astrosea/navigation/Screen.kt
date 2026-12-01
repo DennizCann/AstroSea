@@ -3,9 +3,7 @@ package com.denizcan.astrosea.navigation
 sealed class Screen(val route: String) {
     object Onboarding : Screen("onboarding")
     object Auth : Screen("auth")
-    object EmailValidation : Screen("email_validation/{email}/{password}") {
-        fun createRoute(email: String, password: String) = "email_validation/$email/$password"
-    }
+    object EmailValidation : Screen("email_validation")
     object TransitionToAuth : Screen("transition_to_auth")
     object ProfileCompletion1 : Screen("profile_completion_1")
     object ProfileCompletion2 : Screen("profile_completion_2")

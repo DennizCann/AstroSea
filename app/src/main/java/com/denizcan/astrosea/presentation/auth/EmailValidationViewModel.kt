@@ -34,16 +34,8 @@ class EmailValidationViewModel : ViewModel() {
     var currentUser by mutableStateOf<FirebaseUser?>(null)
         private set
     
-    // Geçici kullanıcı bilgileri
-    private var tempEmail: String = ""
-    private var tempPassword: String = ""
-    private var tempKvkkAccepted: Boolean = false
-    
-    fun setTempUserData(email: String, password: String, kvkkAccepted: Boolean = false) {
-        tempEmail = email
-        tempPassword = password
-        tempKvkkAccepted = kvkkAccepted
-    }
+    // The account already exists; credentials never enter navigation or this ViewModel.
+    private val tempEmail: String get() = FirebaseAuth.getInstance().currentUser?.email.orEmpty()
     
     fun sendVerificationEmail() {
         viewModelScope.launch {
@@ -51,20 +43,33 @@ class EmailValidationViewModel : ViewModel() {
             errorMessage = null
             
             try {
-                // Firebase'de geçici kullanıcı oluştur
+                // Kayıt sırasında oluşturulan hesabın doğrulamasını gönder
                 val auth = FirebaseAuth.getInstance()
                 
                 // Cihaz diline göre e-posta dilini ayarla
                 setFirebaseLanguage(auth)
                 
-                val result = auth.createUserWithEmailAndPassword(tempEmail, tempPassword).await()
-                currentUser = result.user
+                currentUser = requireNotNull(auth.currentUser) { "No signed-in account" }
+                // Registration acknowledged the notice before creating this account.
+                // A failed profile write can be retried without creating the Auth account again.
+                FirebaseFirestore.getInstance().collection("users").document(currentUser!!.uid).set(
+                    mapOf(
+                        "email" to tempEmail,
+                        "created_at" to com.google.firebase.Timestamp(java.util.Date(
+                            currentUser?.metadata?.creationTimestamp ?: System.currentTimeMillis()
+                        )),
+                        "auth_type" to "email",
+                        "kvkk_accepted" to true,
+                        "kvkk_accepted_at" to FieldValue.serverTimestamp(),
+                        "privacy_notice_version" to com.denizcan.astrosea.util.PrivacyPreferences.NOTICE_VERSION
+                    ), SetOptions.merge()
+                ).await()
                 
                 // Firebase'in kendi email verification sistemini kullan
                 currentUser?.sendEmailVerification()?.await()
                 isEmailSent = true
                 
-                Log.d("EmailValidation", "Firebase verification email sent to: $tempEmail (Language: ${auth.languageCode})")
+                Log.d("EmailValidation", "Verification email sent")
                 
             } catch (e: Exception) {
                 errorMessage = when {
@@ -104,13 +109,8 @@ class EmailValidationViewModel : ViewModel() {
                         val updateData = mutableMapOf<String, Any>(
                             "email_verified" to true
                         )
-                        // KVKK onayı varsa ekle
-                        if (tempKvkkAccepted) {
-                            updateData["kvkk_accepted"] = true
-                            updateData["kvkk_accepted_at"] = FieldValue.serverTimestamp()
-                        }
                         userDoc.update(updateData).await()
-                        Log.d("EmailValidation", "Existing user - updated email_verified and kvkk for: $tempEmail")
+                        Log.d("EmailValidation", "Email verification status updated")
                     } else {
                         // Yeni kullanıcı - tüm alanları oluştur
                         userDoc.set(
@@ -126,17 +126,16 @@ class EmailValidationViewModel : ViewModel() {
                                 "birthTime" to "",
                                 "country" to "",
                                 "city" to "",
-                                "kvkk_accepted" to tempKvkkAccepted,
-                                "kvkk_accepted_at" to if (tempKvkkAccepted) FieldValue.serverTimestamp() else null
+                                "kvkk_accepted" to false
                             )
                         ).await()
-                        Log.d("EmailValidation", "New user created for: $tempEmail (KVKK: $tempKvkkAccepted)")
+                        Log.d("EmailValidation", "User profile created")
                     }
                     
                     isEmailVerified = true
                     onVerified()
                     
-                    Log.d("EmailValidation", "Email verified for: $tempEmail")
+                    Log.d("EmailValidation", "Email verified")
                 } else {
                     Log.d("EmailValidation", "Email not verified yet")
                 }
@@ -152,32 +151,9 @@ class EmailValidationViewModel : ViewModel() {
     }
     
     fun resendVerificationEmail() {
-        viewModelScope.launch {
-            isLoading = true
-            errorMessage = null
-            
-            try {
-                // Dil ayarını yeniden kontrol et
-                setFirebaseLanguage(FirebaseAuth.getInstance())
-                
-                currentUser?.sendEmailVerification()?.await()
-                isEmailSent = true
-                
-                Log.d("EmailValidation", "Verification email resent for: $tempEmail")
-                
-            } catch (e: Exception) {
-                errorMessage = if (LanguageManager.isAppTurkish()) {
-                    "Doğrulama emaili yeniden gönderilemedi: ${e.message}"
-                } else {
-                    "Could not resend verification email: ${e.message}"
-                }
-                Log.e("EmailValidation", "Error resending verification email", e)
-            } finally {
-                isLoading = false
-            }
-        }
+        sendVerificationEmail()
     }
-    
+
     fun startPeriodicVerificationCheck(onVerified: () -> Unit) {
         viewModelScope.launch {
             while (!isEmailVerified) {
@@ -197,7 +173,7 @@ class EmailValidationViewModel : ViewModel() {
             try {
                 // Firebase'de email'i manuel olarak doğrula (sadece test için)
                 // Gerçek uygulamada bu fonksiyon kaldırılmalı
-                Log.d("EmailValidation", "Manual verification triggered for: $tempEmail")
+                Log.d("EmailValidation", "Manual verification check triggered")
                 
                 // Test amaçlı olarak doğrulama kontrolü yap
                 checkEmailVerification(onVerified)

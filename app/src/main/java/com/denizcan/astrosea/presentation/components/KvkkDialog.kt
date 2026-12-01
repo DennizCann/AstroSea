@@ -128,7 +128,7 @@ fun KvkkDialog(
                             )
                         ) {
                             Text(
-                                text = stringResource(R.string.btn_accept),
+                                text = stringResource(R.string.privacy_notice_read),
                                 color = if (isScrolledToBottom) Color.White else Color.White.copy(alpha = 0.5f)
                             )
                         }

@@ -8,6 +8,8 @@ const { authorized, parseWebhook, readingLimit } = require("./membership");
 const { createMembershipService } = require("./membership-service");
 const { createBetaService } = require("./beta-service");
 const { prepareReading, requestReading } = require("./reading-service");
+const { createZodiacPlaceService } = require("./zodiac-place-service");
+const { createReadingReportHandler } = require("./reading-report");
 
 initializeApp();
 
@@ -17,6 +19,7 @@ setGlobalOptions({ region: "europe-west1", maxInstances: 10 });
 const db = getFirestore();
 const auth = getAuth();
 const groqApiKey = defineSecret("GROQ_API_KEY");
+const zodiacPlaceService = createZodiacPlaceService();
 const adaptySecretKey = defineSecret("ADAPTY_SECRET_KEY");
 const adaptyWebhookSecret = defineSecret("ADAPTY_WEBHOOK_SECRET");
 const membershipService = createMembershipService({ db, auth, secret: () => adaptySecretKey.value() });
@@ -114,6 +117,22 @@ async function releaseReadingQuota(uid) {
   });
 }
 
+// Only public place data is forwarded to the model.
+exports.lookupZodiacPlace = onCall(
+  { secrets: [groqApiKey], timeoutSeconds: 15, memory: "256MiB", maxInstances: 2 },
+  async (request) => {
+    if (!request.auth?.uid) {
+      throw new HttpsError("unauthenticated", "Sign in to look up a place.");
+    }
+
+    const result = zodiacPlaceService.lookup(request.data, groqApiKey.value());
+    if (!result) {
+      throw new HttpsError("not-found", "Could not confirm a unique public place.");
+    }
+    return result;
+  }
+);
+
 /**
  * Generates a tarot interpretation without ever sending the Groq credential to Android.
  * V2 clients submit validated spread/card IDs; legacy clients remain supported during rollout.
@@ -121,6 +140,11 @@ async function releaseReadingQuota(uid) {
  * quota bounds potential abuse; the quota document is nested below the user and is therefore
  * removed by deleteAccount.
  */
+exports.reportTarotReading = onCall(
+  { timeoutSeconds: 20, memory: "256MiB", maxInstances: 2 },
+  createReadingReportHandler(db)
+);
+
 exports.generateTarotReading = onCall(
   {
     secrets: [groqApiKey, adaptySecretKey],

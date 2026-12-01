@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="privacy_choices_title">Gizlilik tercihleri</string>
+    <string name="privacy_analytics_title">Kullanım analizi (isteğe bağlı)</string>
+    <string name="privacy_analytics_description">Google Analytics for Firebase ile ekran, açılım ve satın alma akışı olaylarının uygulama örneği kimliği ve cihaz bilgileriyle ölçülmesine izin ver. Ad, e-posta, doğum bilgileri ve yorum metni bu olaylara eklenmez.</string>
+    <string name="privacy_promotions_title">Premium tanıtımları (isteğe bağlı)</string>
+    <string name="privacy_promotions_description">Bu hesap için bu cihazda Premium tanıtım bildirimleri al. Günlük açılım hatırlatmaları ve Android bildirim izninden ayrıdır.</string>
+    <string name="privacy_choices_saved">Başlangıçta kapalıdır. Değişiklikler anında uygulanır ve buradan geri alınabilir. Reddetmek uygulamanın kullanımını engellemez. Reklam gizlilik tercihleri ayrıca yönetilir.</string>
+    <string name="privacy_notice_read">Aydınlatma metnini okudum</string>
+    <string name="privacy_registration_failed">Kayıt tamamlanamadı. Bağlantınızı kontrol edin. Hesap oluştuysa Giriş Yap veya şifre sıfırlama seçeneğini kullanın.</string>
+    <string name="privacy_remember_email">E-postamı hatırla</string>
+</resources>
