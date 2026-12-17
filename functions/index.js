@@ -133,7 +133,7 @@ function pilotOnly(handler) {
 }
 
 // Only public place data is forwarded to the model.
-const zodiacOptions = { secrets: [openaiApiKey], timeoutSeconds: 15, memory: "256MiB", maxInstances: 2 };
+const zodiacOptions = { secrets: [openaiApiKey], timeoutSeconds: 15, memory: "512MiB", maxInstances: 2 };
 
 async function lookupZodiacPlace(request) {
   if (!request.auth?.uid) {
