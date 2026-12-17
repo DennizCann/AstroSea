@@ -2,13 +2,14 @@ package com.denizcan.astrosea.util
 
 import android.content.Context
 import android.util.Log
+import com.denizcan.astrosea.BuildConfig
 import com.denizcan.astrosea.model.ReadingFormat
 import com.denizcan.astrosea.model.TarotCard
 import com.google.firebase.functions.FirebaseFunctions
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.tasks.await
 
-class GroqService(private val context: Context) {
+class TarotReadingService(private val context: Context) {
     private val functions = FirebaseFunctions.getInstance("europe-west1")
 
     suspend fun generateTarotReading(
@@ -27,7 +28,8 @@ class GroqService(private val context: Context) {
             )
             AppAnalytics.log(context, "reading_requested", "spread_id" to spread)
             requestStarted = true
-            val result = functions.getHttpsCallable("generateTarotReading").call(request).await()
+            val callable = if (BuildConfig.OPENAI_PILOT) "generateTarotReadingPilot" else "generateTarotReading"
+            val result = functions.getHttpsCallable(callable).call(request).await()
             val reading = ((result.getData() as? Map<*, *>)?.get("reading") as? String)?.takeIf { it.isNotBlank() }
             AppAnalytics.log(context, if (reading == null) "reading_failed" else "reading_succeeded", "spread_id" to spread)
             reading
@@ -36,7 +38,7 @@ class GroqService(private val context: Context) {
             throw e
         } catch (e: Exception) {
             if (requestStarted) AppAnalytics.log(context, "reading_failed", "spread_id" to spread)
-            Log.e("GroqService", "Tarot yorum isteği başarısız", e)
+            Log.e("TarotReadingService", "Tarot yorum isteği başarısız", e)
             null
         }
     }

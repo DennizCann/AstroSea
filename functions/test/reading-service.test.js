@@ -78,15 +78,20 @@ test("incomplete, empty, refused and tool responses never become successful read
   assert.equal(completeReading({ choices: [{ finish_reason: "stop", message: { content: " ### Genel Yorum\nSame text. " } }] }), "### Genel Yorum\nSame text.");
 });
 
-test("one bounded provider request; model and generation settings remain unchanged", async () => {
+test("sends one bounded OpenAI request and surfaces provider failures", async () => {
   let calls = 0;
   const result = await requestReading(prepareReading(request()), "test-only", async (url, options) => {
     calls++;
-    assert.equal(url, SETTINGS.url);
+    assert.equal(url, "https://api.openai.com/v1/chat/completions");
+    assert.equal(options.method, "POST");
+    assert.equal(options.headers.Authorization, "Bearer test-only");
     assert.ok(options.signal instanceof AbortSignal);
     const body = JSON.parse(options.body);
-    assert.equal(body.model, "openai/gpt-oss-120b");
-    assert.equal(body.max_tokens, 2048);
+    assert.equal(body.model, "gpt-6-luna");
+    assert.equal(body.reasoning_effort, "none");
+    assert.equal(body.store, false);
+    assert.equal(body.max_completion_tokens, 2048);
+    assert.equal(body.max_tokens, undefined);
     assert.equal(body.temperature, 0.65);
     assert.equal(body.stream, false);
     return { ok: true, json: async () => ({ choices: [{ finish_reason: "stop", message: { content: "Reading" } }] }) };
@@ -94,5 +99,6 @@ test("one bounded provider request; model and generation settings remain unchang
   assert.equal(result, "Reading");
   assert.equal(calls, 1);
   await assert.rejects(requestReading(prepareReading(request()), "test-only", async () => ({ ok: false, status: 429 })), { code: "provider-busy" });
+  await assert.rejects(requestReading(prepareReading(request()), "test-only", async () => ({ ok: false, status: 401 })), { code: "provider-failed" });
   await assert.rejects(requestReading(prepareReading(request()), "test-only", async () => { throw new Error("Offline"); }), /Offline/);
 });

@@ -18,12 +18,16 @@ function harness(providerError) {
   const modules = {
     "firebase-functions/v2": { setGlobalOptions() {}, logger: { error() {}, warn() {} } },
     "firebase-functions/v2/https": { HttpsError, onCall: (_options, handler) => handler, onRequest: (_options, handler) => handler },
-    "firebase-functions/params": { defineSecret: () => ({ value: () => "test-only" }) },
+    "firebase-functions/params": {
+      defineSecret: () => ({ value: () => "test-only" }),
+      defineString: () => ({ value: () => "pilot-user, second-tester" }),
+    },
     "firebase-admin/app": { initializeApp() {} },
     "firebase-admin/auth": { getAuth: () => ({}) },
     "firebase-admin/firestore": { getFirestore: () => db },
     "./membership": { readingLimit: () => 3 },
     "./membership-service": { createMembershipService: () => ({ refresh: async () => ({ hasPremiumAccess: false }) }) },
+    "./openai-budget": { createBudgetedOpenAiFetch: () => async () => {} },
     "./beta-service": { createBetaService: () => ({}) },
     "./zodiac-place-service": { createZodiacPlaceService: () => ({}) },
     "./reading-report": { createReadingReportHandler: () => async () => ({ reported: true }) },
@@ -35,7 +39,7 @@ function harness(providerError) {
   };
   const context = { exports: {}, require: name => { if (!(name in modules)) throw Error(name); return modules[name]; } };
   vm.runInNewContext(fs.readFileSync(require.resolve("../index.js"), "utf8"), context);
-  return { state, call: context.exports.generateTarotReading };
+  return { state, call: context.exports.generateTarotReading, pilot: context.exports.generateTarotReadingPilot };
 }
 
 test("handler validates before reserving quota or calling provider", async () => {
@@ -46,7 +50,7 @@ test("handler validates before reserving quota or calling provider", async () =>
 });
 
 test("handler releases quota for incomplete and failed replies", async () => {
-  for (const error of ["incomplete-response", "provider-busy", "provider-failed", "network-failed"]) {
+  for (const error of ["incomplete-response", "provider-busy", "provider-failed", "network-failed", "provider-budget-exhausted"]) {
     const { state, call } = harness(error);
     await assert.rejects(call({ auth: { uid: "test" }, data: { prompt: "Legacy request", isTurkish: true } }));
     assert.equal(state.count, 0);
@@ -61,5 +65,18 @@ test("successful v2 response retains existing reading field and consumes one all
   } });
   assert.equal(result.reading, "Unchanged reading");
   assert.equal(state.count, 1);
+  assert.equal(state.providerCalls, 1);
+});
+
+test("pilot checks access before spending and only accepts structured requests", async () => {
+  const { pilot, state } = harness();
+  const data = { schemaVersion: 2, spreadId: "single_card_reading", language: "en", cardIds: ["fool"] };
+  await assert.rejects(pilot({ data }), { code: "unauthenticated" });
+  await assert.rejects(pilot({ auth: { uid: "unlisted" }, data }), { code: "permission-denied" });
+  await assert.rejects(pilot({ auth: { uid: "pilot-user" }, data: { prompt: "Legacy request", isTurkish: true } }),
+    { code: "invalid-argument" });
+  assert.equal(state.providerCalls, 0);
+  const result = await pilot({ auth: { uid: "pilot-user" }, data });
+  assert.equal(result.reading, "Unchanged reading");
   assert.equal(state.providerCalls, 1);
 });

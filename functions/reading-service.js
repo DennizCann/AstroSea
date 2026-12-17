@@ -1,14 +1,15 @@
 "use strict";
 
 const catalog = require("./data/reading-catalog.json");
+const { OPENAI_CHAT_URL, OPENAI_MODEL } = require("./openai-budget");
 const { ENGLISH_BASE_PROMPT, ENGLISH_YES_NO_PROMPT, SYSTEM_MESSAGES } = require("./reading-prompts");
 const formats = new Map(catalog.formats.map(format => [format.id, format]));
 const cards = new Map(catalog.cards.map(card => [card.id, card]));
 
-// Keep behavior unchanged; migration and provider settings have one explicit home.
+// Provider settings and limits for both supported client request formats.
 const SETTINGS = Object.freeze({
-  url: "https://api.groq.com/openai/v1/chat/completions",
-  model: "openai/gpt-oss-120b", maxTokens: 2048, topP: 0.9,
+  url: OPENAI_CHAT_URL,
+  model: OPENAI_MODEL, maxTokens: 2048, topP: 0.9,
   maxPromptLength: 14000, requestTimeoutMs: 45000,
   allowLegacyRequests: true, // Disable only after old Android versions have been retired.
 });
@@ -69,9 +70,10 @@ async function requestReading(prepared, apiKey, fetchImpl = fetch) {
       model: SETTINGS.model,
       messages: [{ role: "system", content: SYSTEM_MESSAGES[prepared.language] }, { role: "user", content: prepared.prompt }],
       temperature: prepared.language === "tr" ? 0.65 : 0.72,
-      max_tokens: SETTINGS.maxTokens, top_p: SETTINGS.topP, stream: false,
+      reasoning_effort: "none", service_tier: "default", store: false,
+      max_completion_tokens: SETTINGS.maxTokens, top_p: SETTINGS.topP, stream: false,
     }),
-  });
+  }, { operation: "tarot-reading", language: prepared.language });
   if (!response.ok) fail(response.status === 429 ? "provider-busy" : "provider-failed");
   return completeReading(await response.json());
 }

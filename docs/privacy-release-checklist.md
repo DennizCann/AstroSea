@@ -24,7 +24,7 @@ Bu dosya teknik değişiklikleri ve kod dışında kalan işleri ayırır. Hukuk
 
 ## Kodun tamamlayamayacağı işler
 
-- **Yurt dışı aktarım:** Firebase/Google, Adapty ve Groq için gerçek sözleşme tarafları, işlenen veri grupları, sunucu/alt işleyen ülkeleri ve KVKK madde 9 aktarım mekanizması doğrulanmalı; gerekiyorsa uygun standart sözleşme ve Kuruma bildirim tamamlanmalı. Sadece kayıt ekranındaki onay veya genel bir sağlayıcı DPA’sı bu kontrolün yerine geçmez. Bu çalışma sözleşme imzalamadı ve hukuki uygunluğu doğrulamadı. [KVKK açıklaması](https://www.kvkk.gov.tr/Icerik/2053/Yurtdisina-Aktarim)
+- **Yurt dışı aktarım:** Firebase/Google, Adapty ve OpenAI için gerçek sözleşme tarafları, işlenen veri grupları, sunucu/alt işleyen ülkeleri ve KVKK madde 9 aktarım mekanizması doğrulanmalı; gerekiyorsa uygun standart sözleşme ve Kuruma bildirim tamamlanmalı. Sadece kayıt ekranındaki onay veya genel bir sağlayıcı DPA’sı bu kontrolün yerine geçmez. Bu çalışma sözleşme imzalamadı ve hukuki uygunluğu doğrulamadı. [KVKK açıklaması](https://www.kvkk.gov.tr/Icerik/2053/Yurtdisina-Aktarim)
 - **Sağlayıcı silme süreci:** Firebase otomatik silme dışındaki Adapty, Analytics ve diğer sağlayıcı kayıtlarının taleple silinmesi/saklanması için aşağıdaki prosedür işletilmeli. Otomatik tüm-sağlayıcı silme entegrasyonu eklenmedi.
 - **Saklama ve yaş hedefi:** Etkin olmayan hesapların saklama süresi, gerekli yasal ödeme kayıtları, hedef yaş grubu/mağaza beyanı ve çocuk kullanıcı yaklaşımı işletmeci tarafından netleştirilmelidir. Bu çalışma keyfi yaş sınırı veya yasal saklama süresi uydurmadı.
 - **Veri minimizasyonu:** Kayıt akışının zorunlu doğum saati/yeri ve soyadı alanları bu sürümde korunmuştur. Bunları yalnızca ilgili astroloji özelliğinde isteyen bir akış ayrı ürün değişikliğidir; yalnızca tarot için zorunlu tutulmaması değerlendirilmelidir.
@@ -34,7 +34,7 @@ Bu dosya teknik değişiklikleri ve kod dışında kalan işleri ayırır. Hukuk
 
 1. Talebi destek adresinden alın; yalnızca gerekli kimlik/hesap doğrulamasını yapın. Parola veya kimlik fotokopisini varsayılan olarak istemeyin.
 2. Silme öncesinde ilgili sağlayıcı profil/uygulama örneği kimliklerini yalnızca talebi tamamlamak için belirleyin; yeni bir süresiz kişisel veri listesi oluşturmayın.
-3. Firebase hesabı ve `users/{uid}` altındaki veriler için mevcut `deleteAccount` işlevini kullanın. Adapty profilini sağlayıcının izin verdiği silme süreciyle ayrıca işleyin. Analytics geçmiş silme talebini ilgili uygulama örneği kimliği ve sağlayıcı araçları üzerinden yönetin; `resetAnalyticsData()` sunucudaki geçmişi silmez. Groq/Google teknik kayıtlarına ilişkin talepleri sağlayıcının veri işleme/silme kanallarından takip edin.
+3. Firebase hesabı ve `users/{uid}` altındaki veriler için mevcut `deleteAccount` işlevini kullanın. Adapty profilini sağlayıcının izin verdiği silme süreciyle ayrıca işleyin. Analytics geçmiş silme talebini ilgili uygulama örneği kimliği ve sağlayıcı araçları üzerinden yönetin; `resetAnalyticsData()` sunucudaki geçmişi silmez. OpenAI/Google teknik kayıtlarına ilişkin talepleri sağlayıcının veri işleme/silme kanallarından takip edin.
 4. Yasal saklama zorunluluğu olan kaydı, gerekçesini ve süresini talep sahibine açıklayın; sonucu KVKK başvuru süresi içinde bildirin. Hesap silmenin aboneliği iptal etmediğini hatırlatın.
 5. Hangi adımın gerçekten tamamlandığını kaydedin; tüm sağlayıcı verileri silinmeden “her şey silindi” yanıtı vermeyin.
 

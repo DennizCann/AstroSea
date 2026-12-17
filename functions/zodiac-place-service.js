@@ -1,6 +1,7 @@
 const { readFileSync } = require("node:fs");
 const { join } = require("node:path");
 const { gunzipSync } = require("node:zlib");
+const { OPENAI_CHAT_URL, OPENAI_MODEL } = require("./openai-budget");
 
 function placeKey(value) {
   return value.toLowerCase().normalize("NFKD")
@@ -106,13 +107,15 @@ function matchesReference(answer, reference) {
 }
 
 async function requestCoordinates(place, apiKey, fetchImpl) {
-  const response = await fetchImpl("https://api.groq.com/openai/v1/chat/completions", {
+  const response = await fetchImpl(OPENAI_CHAT_URL, {
     method: "POST",
     headers: { Authorization: "Bearer " + apiKey, "Content-Type": "application/json" },
     signal: AbortSignal.timeout(8000),
     body: JSON.stringify({
-      model: "openai/gpt-oss-20b",
-      reasoning_effort: "low",
+      model: OPENAI_MODEL,
+      service_tier: "default",
+      reasoning_effort: "none",
+      store: false,
       max_completion_tokens: 512,
       messages: [
         { role: "system", content: "Give the public city center latitude and longitude in decimal degrees, with its IANA time zone ID." },
@@ -123,11 +126,13 @@ async function requestCoordinates(place, apiKey, fetchImpl) {
         json_schema: { name: "city_coordinates", strict: true, schema },
       },
     }),
-  });
+  }, { operation: "zodiac-place" });
   if (!response.ok) return null;
   const body = await response.json();
-  const message = body.choices?.[0]?.message?.content;
-  return message ? JSON.parse(message) : null;
+  const choice = body?.choices?.[0];
+  const message = choice?.message;
+  if (choice?.finish_reason !== "stop" || message?.refusal || typeof message?.content !== "string") return null;
+  return JSON.parse(message.content);
 }
 
 function createZodiacPlaceService({ fetchImpl = fetch } = {}) {
@@ -141,7 +146,7 @@ function createZodiacPlaceService({ fetchImpl = fetch } = {}) {
         return { ...reference, latitude: answer.latitude, longitude: answer.longitude };
       }
     } catch {
-      // The public reference is also usable when Groq is unavailable.
+      // The public reference is also usable when OpenAI is unavailable.
     }
     return reference;
   }

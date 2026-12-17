@@ -1,6 +1,16 @@
 # Tarot request v2 — server deployed, signed-in smoke test pending
 
-## Deployment checkpoint — 2026-10-06
+## OpenAI provider change — 2026-12-15
+
+- `generateTarotReading` and `lookupZodiacPlace` use `gpt-6-luna` and the server-only `OPENAI_API_KEY` secret. The Android request and response contracts are unchanged.
+- Run `npm run check` and `npm test` locally. Those tests use mock responses. Before publishing, use a test-project key to check real Turkish and English readings and a city lookup.
+- Keep `GROQ_API_KEY` in Secret Manager. If a production rollback is needed, redeploy both functions from the last verified Groq revision. No Android rollback is needed for the provider change.
+- For the Play pilot, use the dedicated AstroSea Pilot OpenAI project and its server-only key. Set a USD 5 enforced project or key limit. The app reserves up to USD 4.50 in a rolling 32-day Firestore window, shared by readings and city checks. It reserves the published worst-case model charge before every call. When OpenAI reports usage, it returns the unused reserve and keeps an upper-rate cost for the reported tokens. Requests with unknown usage keep their full reserve.
+- Set `OPENAI_PILOT_UIDS` to the comma-separated Firebase UIDs of the approved pilot testers. An empty list denies every pilot request. The pilot reading function only accepts structured v2 requests.
+- After a real local smoke test, deploy only `generateTarotReadingPilot` and `lookupZodiacPlacePilot`. Build the closed test release with `-PastroSeaOpenAiPilot=true` so this bundle uses the allowlisted functions and AdMob test ads. Deploying the regular functions would switch all clients to OpenAI.
+- Review OpenAI request latency, token counts and failures in server logs by operation and reading language. Compare token totals with the pilot project's OpenAI usage. Provider logs contain aggregate request measurements and no account identifiers, locations or prompt text. Test ads validate the reward flow and do not measure ad revenue. Use actual, app-filtered AdMob reports to validate ad earnings before scaling; the signed pilot bundle is for the closed test track.
+
+## Previous v2 request migration checkpoint — 2026-10-06
 - Successfully updated only `generateTarotReading` in `astrosea-3de22`, `europe-west1`.
 - Syntax checks and all 59 server tests passed before deployment.
 - Live unauthenticated request returned the expected HTTP 401 / `UNAUTHENTICATED`; no AI generation or user quota was consumed by this check.

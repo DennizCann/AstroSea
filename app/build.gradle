@@ -5,6 +5,8 @@ plugins {
     id 'com.google.gms.google-services'
 }
 
+def openAiPilot = providers.gradleProperty('astroSeaOpenAiPilot').map { it == 'true' }.orElse(false).get()
+
 android {
     namespace 'com.denizcan.astrosea'
     compileSdk 36
@@ -21,6 +23,7 @@ android {
         targetSdk 36
         versionCode 30
         versionName "30"
+        buildConfigField "boolean", "OPENAI_PILOT", openAiPilot.toString()
 
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
         manifestPlaceholders = [admobAppId: "ca-app-pub-8919976378865435~8641792715"]
@@ -41,7 +44,7 @@ android {
             minifyEnabled false
             proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
             buildConfigField "boolean", "BILLING_TEST_MODE", "false"
-            buildConfigField "boolean", "ADS_TEST_MODE", "false"
+            buildConfigField "boolean", "ADS_TEST_MODE", openAiPilot.toString()
         }
         debug {
             signingConfig signingConfigs.debug

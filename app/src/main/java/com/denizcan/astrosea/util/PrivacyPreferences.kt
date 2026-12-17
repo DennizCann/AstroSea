@@ -7,7 +7,7 @@ import com.google.firebase.auth.FirebaseAuth
 
 /** Optional choices stay on this installation and are never inferred from reading the notice. */
 object PrivacyPreferences {
-    const val NOTICE_VERSION = "2026-11-04"
+    const val NOTICE_VERSION = "2026-12-15"
     private const val FILE = "privacy_choices"
     private fun prefs(context: Context) = context.getSharedPreferences(FILE, Context.MODE_PRIVATE)
     private fun marketingKey(uid: String) = "premium_promotions_$uid"

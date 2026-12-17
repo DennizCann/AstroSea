@@ -13,7 +13,7 @@ import com.denizcan.astrosea.model.TarotCard
 import com.denizcan.astrosea.util.JsonLoader
 import com.denizcan.astrosea.presentation.home.DailyTarotViewModel
 import com.denizcan.astrosea.presentation.notifications.NotificationManager
-import com.denizcan.astrosea.util.GroqService
+import com.denizcan.astrosea.util.TarotReadingService
 import com.denizcan.astrosea.model.ReadingFormat
 import kotlinx.coroutines.launch
 import com.google.firebase.auth.FirebaseAuth
@@ -54,8 +54,7 @@ class GeneralReadingViewModel(context: Context) : ViewModel() {
     // Günlük açılım state'inin yüklenip yüklenmediğini kontrol etmek için
     private var dailyStateLoaded = false
     
-    // Groq Service
-    private val groqService = GroqService(context)
+    private val tarotReadingService = TarotReadingService(context)
     
     // Reading Formats
     private suspend fun readingFormats() = JsonLoader(context.applicationContext).loadReadingFormats()
@@ -626,15 +625,14 @@ class GeneralReadingViewModel(context: Context) : ViewModel() {
                     return@launch
                 }
                 
-                if (!groqService.isAvailable()) {
+                if (!tarotReadingService.isAvailable()) {
                     readingError = context.getString(R.string.err_api_key_missing)
                     interpretationReadyAt = null
                     onCompleted(false)
                     return@launch
                 }
 
-                // Groq'dan yorum oluştur
-                val reading = groqService.generateTarotReading(
+                val reading = tarotReadingService.generateTarotReading(
                     readingType = readingType,
                     drawnCards = tarotCards,
                     readingFormat = format

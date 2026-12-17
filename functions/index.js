@@ -1,6 +1,6 @@
 const { setGlobalOptions, logger } = require("firebase-functions/v2");
 const { HttpsError, onCall, onRequest } = require("firebase-functions/v2/https");
-const { defineSecret } = require("firebase-functions/params");
+const { defineSecret, defineString } = require("firebase-functions/params");
 const { initializeApp } = require("firebase-admin/app");
 const { getAuth } = require("firebase-admin/auth");
 const { getFirestore } = require("firebase-admin/firestore");
@@ -10,6 +10,7 @@ const { createBetaService } = require("./beta-service");
 const { prepareReading, requestReading } = require("./reading-service");
 const { createZodiacPlaceService } = require("./zodiac-place-service");
 const { createReadingReportHandler } = require("./reading-report");
+const { createBudgetedOpenAiFetch } = require("./openai-budget");
 
 initializeApp();
 
@@ -18,8 +19,10 @@ setGlobalOptions({ region: "europe-west1", maxInstances: 10 });
 
 const db = getFirestore();
 const auth = getAuth();
-const groqApiKey = defineSecret("GROQ_API_KEY");
-const zodiacPlaceService = createZodiacPlaceService();
+const openaiApiKey = defineSecret("OPENAI_API_KEY");
+const pilotUids = defineString("OPENAI_PILOT_UIDS", { default: "" });
+const openaiFetch = createBudgetedOpenAiFetch({ db, logger });
+const zodiacPlaceService = createZodiacPlaceService({ fetchImpl: openaiFetch });
 const adaptySecretKey = defineSecret("ADAPTY_SECRET_KEY");
 const adaptyWebhookSecret = defineSecret("ADAPTY_WEBHOOK_SECRET");
 const membershipService = createMembershipService({ db, auth, secret: () => adaptySecretKey.value() });
@@ -117,79 +120,96 @@ async function releaseReadingQuota(uid) {
   });
 }
 
+function pilotOnly(handler) {
+  return async request => {
+    const uid = request.auth?.uid;
+    if (!uid) throw new HttpsError("unauthenticated", "Sign in to use the pilot.");
+    const allowed = pilotUids.value().split(",").map(value => value.trim());
+    if (!allowed.includes(uid)) {
+      throw new HttpsError("permission-denied", "This account has no pilot access.");
+    }
+    return handler(request);
+  };
+}
+
 // Only public place data is forwarded to the model.
-exports.lookupZodiacPlace = onCall(
-  { secrets: [groqApiKey], timeoutSeconds: 15, memory: "256MiB", maxInstances: 2 },
-  async (request) => {
-    if (!request.auth?.uid) {
-      throw new HttpsError("unauthenticated", "Sign in to look up a place.");
-    }
+const zodiacOptions = { secrets: [openaiApiKey], timeoutSeconds: 15, memory: "256MiB", maxInstances: 2 };
 
-    const result = zodiacPlaceService.lookup(request.data, groqApiKey.value());
-    if (!result) {
-      throw new HttpsError("not-found", "Could not confirm a unique public place.");
-    }
-    return result;
+async function lookupZodiacPlace(request) {
+  if (!request.auth?.uid) {
+    throw new HttpsError("unauthenticated", "Sign in to look up a place.");
   }
-);
+  const result = zodiacPlaceService.lookup(request.data, openaiApiKey.value());
+  if (!result) {
+    throw new HttpsError("not-found", "Could not confirm a unique public place.");
+  }
+  return result;
+}
 
-/**
- * Generates a tarot interpretation without ever sending the Groq credential to Android.
- * V2 clients submit validated spread/card IDs; legacy clients remain supported during rollout.
- * A per-user server-side
- * quota bounds potential abuse; the quota document is nested below the user and is therefore
- * removed by deleteAccount.
- */
+exports.lookupZodiacPlace = onCall(zodiacOptions, lookupZodiacPlace);
+exports.lookupZodiacPlacePilot = onCall(zodiacOptions, pilotOnly(lookupZodiacPlace));
+
 exports.reportTarotReading = onCall(
   { timeoutSeconds: 20, memory: "256MiB", maxInstances: 2 },
   createReadingReportHandler(db)
 );
 
-exports.generateTarotReading = onCall(
-  {
-    secrets: [groqApiKey, adaptySecretKey],
-    timeoutSeconds: 90,
-    memory: "256MiB",
-  },
-  async (request) => {
-    const uid = request.auth?.uid;
-    if (!uid) {
-      throw new HttpsError("unauthenticated", "You must be signed in to request an interpretation.");
-    }
+/**
+ * Generates a reading with a server-only OpenAI credential and a per-user quota.
+ * Supports validated spread/card IDs and legacy client requests.
+ */
+const readingOptions = {
+  secrets: [openaiApiKey, adaptySecretKey],
+  timeoutSeconds: 90,
+  memory: "256MiB",
+};
 
-    let prepared;
-    try {
-      prepared = prepareReading(request.data);
-    } catch {
-      throw new HttpsError("invalid-argument", "Invalid interpretation request.");
-    }
-
-    let quotaReserved = false;
-    try {
-      await reserveReadingQuota(uid);
-      quotaReserved = true;
-
-      const reading = await requestReading(prepared, groqApiKey.value());
-      return { reading };
-    } catch (error) {
-      if (quotaReserved) {
-        await releaseReadingQuota(uid).catch((releaseError) => {
-          logger.error("Failed to release interpretation quota", { code: releaseError?.code ?? "unknown" });
-        });
-      }
-      if (error instanceof HttpsError) throw error;
-      if (error?.code === "provider-busy") {
-        throw new HttpsError("resource-exhausted", "Interpretation service is busy. Please try again shortly.");
-      }
-      if (error?.code === "incomplete-response") {
-        logger.warn("Incomplete interpretation rejected");
-        throw new HttpsError("unavailable", "The interpretation was incomplete. Please try again.");
-      }
-      logger.error("Groq network request failed", { code: error?.code ?? "unknown" });
-      throw new HttpsError("unavailable", "Interpretation service is temporarily unavailable.");
-    }
+async function generateTarotReading(request, { allowLegacy } = {}) {
+  const uid = request.auth?.uid;
+  if (!uid) {
+    throw new HttpsError("unauthenticated", "You must be signed in to request an interpretation.");
   }
-);
+
+  let prepared;
+  try {
+    prepared = prepareReading(request.data, { allowLegacy });
+  } catch {
+    throw new HttpsError("invalid-argument", "Invalid interpretation request.");
+  }
+
+  let quotaReserved = false;
+  try {
+    await reserveReadingQuota(uid);
+    quotaReserved = true;
+
+    const reading = await requestReading(prepared, openaiApiKey.value(), openaiFetch);
+    return { reading };
+  } catch (error) {
+    if (quotaReserved) {
+      await releaseReadingQuota(uid).catch((releaseError) => {
+        logger.error("Failed to release interpretation quota", { code: releaseError?.code ?? "unknown" });
+      });
+    }
+    if (error instanceof HttpsError) throw error;
+    if (error?.code === "provider-budget-exhausted") {
+      throw new HttpsError("resource-exhausted", "Interpretation service has reached its usage budget.");
+    }
+    if (error?.code === "provider-busy") {
+      throw new HttpsError("resource-exhausted", "Interpretation service is busy. Please try again shortly.");
+    }
+    if (error?.code === "incomplete-response") {
+      logger.warn("Incomplete interpretation rejected");
+      throw new HttpsError("unavailable", "The interpretation was incomplete. Please try again.");
+    }
+    logger.error("OpenAI interpretation request failed", { code: error?.code ?? "unknown" });
+    throw new HttpsError("unavailable", "Interpretation service is temporarily unavailable.");
+  }
+}
+
+exports.generateTarotReading = onCall(readingOptions, generateTarotReading);
+exports.generateTarotReadingPilot = onCall(readingOptions, pilotOnly(
+  request => generateTarotReading(request, { allowLegacy: false })
+));
 
 /**
  * Permanently deletes the signed-in user's AstroSea data and Firebase Auth account.

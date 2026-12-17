@@ -3,14 +3,16 @@ const assert = require("node:assert/strict");
 const { createZodiacPlaceService, findPlace } = require("../zodiac-place-service");
 
 function mockResponse(place) {
-  return { ok: true, json: async () => ({ choices: [{ message: { content: JSON.stringify(place) } }] }) };
+  return { ok: true, json: async () => ({ choices: [{ finish_reason: "stop", message: { content: JSON.stringify(place) } }] }) };
 }
 
-test("only canonical public place names reach Groq, and simultaneous lookups share a call", async () => {
+test("only canonical public place names reach OpenAI, and simultaneous lookups share a call", async () => {
   const requests = [];
   const answer = { latitude: 50.1155, longitude: 8.6842, zone: "Europe/Berlin" };
   const service = createZodiacPlaceService({
-    fetchImpl: async (_, request) => {
+    fetchImpl: async (url, request) => {
+      assert.equal(url, "https://api.openai.com/v1/chat/completions");
+      assert.equal(request.headers.Authorization, "Bearer test-key");
       requests.push(JSON.parse(request.body));
       return mockResponse(answer);
     },
@@ -21,6 +23,11 @@ test("only canonical public place names reach Groq, and simultaneous lookups sha
   assert.equal(first, second);
   assert.deepEqual(await first, answer);
   assert.equal(requests.length, 1);
+  assert.equal(requests[0].model, "gpt-6-luna");
+  assert.equal(requests[0].reasoning_effort, "none");
+  assert.equal(requests[0].max_completion_tokens, 512);
+  assert.equal(requests[0].store, false);
+  assert.equal(requests[0].response_format.json_schema.strict, true);
   assert.deepEqual(JSON.parse(requests[0].messages[1].content), { city: "Frankfurt am Main", country: "Germany" });
 });
 
@@ -46,6 +53,8 @@ test("uses public reference when the provider returns the wrong coordinates or t
   for (const fetchImpl of [
     async () => mockResponse({ latitude: 52.5, longitude: 13.4, zone: "Europe/Berlin" }),
     async () => mockResponse({ ...expected, zone: "Europe/Istanbul" }),
+    async () => ({ ok: false, status: 429 }),
+    async () => ({ ok: true, json: async () => ({ choices: [{ finish_reason: "length", message: { content: JSON.stringify({ ...expected, latitude: expected.latitude + 0.001 }) } }] }) }),
     async () => { throw new Error("Network failure"); },
   ]) {
     const service = createZodiacPlaceService({ fetchImpl });
